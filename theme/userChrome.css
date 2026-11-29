@@ -167,6 +167,11 @@ unified-toolbar,
   border-radius: 4px !important;
 }
 
+/* Chat wird nicht gebraucht */
+#chatButton {
+  display: none !important;
+}
+
 /* Einklappen gibt es bei Windows Mail nicht */
 #collapseButton {
   display: none !important;

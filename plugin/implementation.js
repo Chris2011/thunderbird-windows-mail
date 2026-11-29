@@ -323,7 +323,8 @@ function updateSpacesBar() {
     const width = Math.max(MIN_BAR, Math.round(pane));
     bar.setAttribute("wm-dynamic", "true");
     ensureMoreButton(main, bar);
-    const buttons = [...bar.querySelectorAll(".spaces-toolbar-button")].filter(b => !["wmSpacesMore", "collapseButton", "settingsButton"].includes(b.id) && !b.hidden);
+    const buttons = [...bar.querySelectorAll(".spaces-toolbar-button")].filter(b => !["wmSpacesMore", "collapseButton", "settingsButton"].includes(b.id) && !b.hidden &&
+      (b.hasAttribute("wm-overflow") || main.getComputedStyle(b).display != "none")); // per CSS ausgeblendete (z. B. Chat) nicht mitzählen
     for (const b of buttons) {
       if (!b.hasAttribute("wm-overflow") && b.offsetWidth) buttonWidths.set(b.id, b.offsetWidth + 2);
     }
