@@ -9,9 +9,10 @@
     "build": "node scripts/build.mjs",
     "build:dev": "node scripts/build.mjs --dev",
     "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
     "package": "node scripts/build.mjs --package",
     "package:dev": "node scripts/build.mjs --dev --package",
-    "check": "npm run typecheck && npm run package"
+    "check": "npm run typecheck && npm test && npm run package"
   },
   "devDependencies": {
     "esbuild": "0.25.10",

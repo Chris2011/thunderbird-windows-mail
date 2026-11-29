@@ -7,7 +7,7 @@
   :root {
     --wm-accent: #0067C0;
     --wm-accent-text: #005FB8;
-    --wm-nav: #0063B1;
+    --wm-nav: #173F72;
     --wm-nav-text: #FFFFFF;
     --wm-nav-text-2: rgba(255, 255, 255, 0.82);
     --wm-nav-hover: rgba(255, 255, 255, 0.14);
@@ -34,7 +34,7 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --wm-accent-text: #60CDFF;
-      --wm-nav: #0F3B66;
+      --wm-nav: #0E2C50;
       --wm-nav-hover: rgba(255, 255, 255, 0.10);
       --wm-nav-selected: rgba(255, 255, 255, 0.20);
       --wm-bg: #1F1F1F;

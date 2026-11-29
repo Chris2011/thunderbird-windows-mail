@@ -27,6 +27,7 @@ const LOOK_DEFAULTS: Record<string, number> = {
   "mail.pane_config.dynamic": 2,
   "mail.threadpane.listview": 0,
   "mail.threadpane.cardsview.rowcount": 2,
+  "mailnews.default_view_flags": 96, // grouped by date and expanded, like Windows Mail (folders without own view settings)
 };
 let savedDefaults: Record<string, number> | null = null;
 

@@ -118,3 +118,11 @@ body.layout-vertical:not(.account-central)[wm-threads-collapsed] :is(#threadPane
 body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
   grid-template-columns: minmax(auto, var(--folderPaneSplitter-width)) min-content 0 0 minmax(auto, 1fr) !important;
 }
+
+/* Windows Mail extras (avatars, list tabs, compose ribbon): hidden unless the theme shows them */
+.wm-avatar,
+#wmListTabs,
+#wmRibbonTabs,
+.wm-ribbon-panel {
+  display: none;
+}

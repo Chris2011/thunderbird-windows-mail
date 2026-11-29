@@ -9,6 +9,7 @@ export const PREF = {
   sidebarWidth: "extensions.wm-dock.sidebarWidth",
   splitRatio: "extensions.wm-dock.splitRatio",
   themeEnabled: "extensions.wm-dock.theme",
+  unifinderHidden: "extensions.wm-dock.unifinderHidden",
   startPageEnabled: "mailnews.start_page.enabled",
   startPageUrl: "mailnews.start_page.url",
 } as const;

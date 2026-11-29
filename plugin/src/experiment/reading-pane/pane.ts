@@ -5,6 +5,9 @@
 
 import { allTabs, isMailTab } from "../core/env";
 import { addDockStyles } from "../core/styles";
+import { t } from "../core/i18n";
+import { patchCards } from "../message-list/cards";
+import { ensureListTabs } from "../message-list/tabs";
 import { isComposingIn } from "../compose/state";
 import { addMailToggles, applyAllSidebars, applyMailState } from "../sidebar/collapse";
 import { ensureMessageCloseButton } from "./close-button";
@@ -19,8 +22,13 @@ function patchPane(about3: ChromeWindow): void {
   if (!pane || patched.has(pane) || typeof pane.displayMessage != "function") return;
   patched.add(pane);
   // Tells the theme that the add-on manages the bottom bar width
-  about3.document.documentElement.setAttribute("wm-dynamic-bar", "true");
+  const root = about3.document.documentElement;
+  root.setAttribute("wm-dynamic-bar", "true");
+  // Section labels of the folder pane ("Accounts", "Folders"), drawn by the theme
+  root.style.setProperty("--wm-label-accounts", JSON.stringify(t("sectionAccounts")));
+  root.style.setProperty("--wm-label-folders", JSON.stringify(t("sectionFolders")));
   addDockStyles(about3);
+  patchCards(about3);
   addSiteBar(about3, pane);
   addMailToggles(about3);
   for (const name of PANE_METHODS) {
@@ -47,6 +55,7 @@ export function patchAllPanes(): void {
     if (isMailTab(tab) && about3?.document.readyState == "complete") {
       patchPane(about3);
       applyMailState(about3);
+      ensureListTabs(about3);
       const pane = about3.document.getElementById("messagePane");
       if (pane) ensureMessageCloseButton(about3, pane);
     }

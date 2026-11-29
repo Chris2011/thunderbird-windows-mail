@@ -10,6 +10,7 @@ import { showStartIfEmpty, updateSiteBar } from "../reading-pane/start-page";
 import { addSplitHandle, removeSplitHandle } from "../reading-pane/split";
 import { addDiscardButton } from "./discard";
 import { getEmbed, setEmbed } from "./state";
+import { addComposeTabs } from "./tabs";
 import { updateComposeOverflow } from "./toolbar";
 
 /** about:3pane that can host a draft right now, or null (then a normal window opens). */
@@ -143,6 +144,7 @@ export function requestEmbed(args: unknown[]): boolean {
 function onComposeLoaded(win: ChromeWindow): void {
   addDockStyles(win);
   addDiscardButton(win);
+  addComposeTabs(win);
   updateComposeOverflow(win);
   win.setTimeout(() => updateComposeOverflow(win), 300);
   win.addEventListener("resize", () => updateComposeOverflow(win));

@@ -8,8 +8,8 @@
 :root {
   --wm-accent: #0067C0;          /* buttons, selection */
   --wm-accent-text: #005FB8;     /* unread subject, links */
-  --wm-nav: #0063B1;             /* folder pane */
-  --wm-rail: #004E8C;            /* bottom bar */
+  --wm-nav: #173F72;             /* folder pane: dark navy like Windows Mail */
+  --wm-rail: #11325C;            /* bottom bar */
   --wm-nav-text: #FFFFFF;
   --wm-nav-text-2: rgba(255, 255, 255, 0.82);
   --wm-nav-hover: rgba(255, 255, 255, 0.14);
@@ -25,7 +25,7 @@
 
   /* Counters in the folder pane */
   --wm-unread-bg: #FFFFFF;       /* unread: white pill */
-  --wm-unread-text: #004E8C;
+  --wm-unread-text: #173F72;
   --wm-new-bg: #FFC83D;          /* new mail: yellow pill */
   --wm-new-text: #1A1A1A;
   --wm-total-text: #CFE6FF;      /* total: light blue */
@@ -37,8 +37,8 @@
   :root {
     --wm-accent: #0067C0;
     --wm-accent-text: #60CDFF;
-    --wm-nav: #0F3B66;
-    --wm-rail: #0A2C4E;
+    --wm-nav: #0E2C50;
+    --wm-rail: #0A2140;
     --wm-nav-text: #FFFFFF;
     --wm-nav-text-2: rgba(255, 255, 255, 0.80);
     --wm-nav-hover: rgba(255, 255, 255, 0.10);
@@ -53,7 +53,7 @@
     --wm-selected-text: #FFFFFF;
 
     --wm-unread-bg: #60CDFF;
-    --wm-unread-text: #0A2C4E;
+    --wm-unread-text: #0A2140;
     --wm-new-bg: #FFC83D;
     --wm-new-text: #1A1A1A;
     --wm-total-text: #9FD3FF;
@@ -624,13 +624,13 @@ global-search-bar:focus-within {
   --mmDayColor: var(--wm-nav-text) !important;
   --mmDayOtherColor: rgba(255, 255, 255, 0.55) !important;
   --mmDayWeekColor: rgba(255, 255, 255, 0.65) !important;
-  --mmDayTodayColor: var(--wm-nav) !important;
-  --mmDayTodayBackground: #FFFFFF !important;
+  --mmDayTodayColor: #FFFFFF !important;
+  --mmDayTodayBackground: #0078D4 !important;
   --mmDayTodayBorderColor: transparent !important;
   --mmDaySelectedColor: var(--wm-nav-text) !important;
   --mmDaySelectedBackground: transparent !important;
   --mmDaySelectedBorderColor: #FFFFFF !important;
-  --mmDaySelectedTodayBackground: rgba(255, 255, 255, 0.3) !important;
+  --mmDaySelectedTodayBackground: #0078D4 !important;
   --mmDaySelectedTodayBorderColor: #FFFFFF !important;
   --mmDayBusyColor: var(--wm-nav-text) !important;
   --mmHighlightColor: var(--wm-nav) !important;
@@ -646,13 +646,45 @@ global-search-bar:focus-within {
   padding: 4px 0 !important;
 }
 
-/* month/year header: tighter, and it may wrap instead of widening the pane */
-#calSidebar .minimonth-month-box {
-  white-space: normal !important;
+/* month/year header like Windows Calendar: "November 2026" on the left, up/down arrows on the right */
+#calSidebar .minimonth-header.minimonth-month-box {
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 4px !important;
 }
 
-#calSidebar .minimonth-nav-section {
-  margin: 2px 0 !important;
+#calSidebar .minimonth-nav-section,
+#calSidebar .minimonth-nav-item {
+  display: contents !important;
+}
+
+#calSidebar .today-button,
+#calSidebar .years-back-button,
+#calSidebar .years-forward-button {
+  display: none !important;
+}
+
+#calSidebar :is(.minimonth-month-name, .minimonth-year-name) {
+  order: 1;
+  inline-size: auto !important;
+  field-sizing: content;
+  padding: 0 4px 0 0 !important;
+  border: none !important;
+  font-weight: 600 !important;
+  text-align: start !important;
+}
+
+#calSidebar .minimonth-year-name {
+  order: 2;
+}
+
+#calSidebar :is(.months-back-button, .months-forward-button) {
+  order: 3;
+  transform: rotate(90deg);
+}
+
+#calSidebar .months-back-button {
+  margin-inline-start: auto !important;
 }
 
 #calSidebar calendar-minimonth button,
@@ -697,4 +729,131 @@ global-search-bar:focus-within {
   background-color: var(--wm-bg-2) !important;
   color: var(--wm-text) !important;
   border-top: 1px solid var(--wm-border) !important;
+}
+
+/* ---------- Windows Mail extras drawn by the add-on (optional) ---------- */
+
+/* round avatar with the sender's initials in each card */
+#threadTree .card-layout .wm-avatar {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  inline-size: 32px !important;
+  block-size: 32px !important;
+  border-radius: 50% !important;
+  color: #FFFFFF !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+}
+
+#threadTree .card-layout:not([data-properties~="dummy"]) .thread-card-column:first-child {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  min-inline-size: 36px !important;
+  margin-inline-end: 10px !important;
+}
+
+#threadTree .card-layout[data-properties~="dummy"] .wm-avatar {
+  display: none !important;
+}
+
+/* "All | Unread" tabs under the list header */
+#wmListTabs,
+#wmRibbonTabs {
+  display: flex !important;
+  gap: 20px !important;
+  padding: 0 16px !important;
+  background-color: var(--wm-bg) !important;
+}
+
+#wmListTabs {
+  border-bottom: 1px solid var(--wm-border) !important;
+}
+
+#wmRibbonTabs {
+  padding-top: 6px !important;
+}
+
+:is(#wmListTabs, #wmRibbonTabs) button {
+  appearance: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 6px 0 !important;
+  background: none !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  color: var(--wm-text-2) !important;
+  font: inherit !important;
+}
+
+:is(#wmListTabs, #wmRibbonTabs) button[aria-selected="true"] {
+  color: var(--wm-text) !important;
+  font-weight: 600 !important;
+  border-bottom-color: var(--wm-accent) !important;
+}
+
+/* folder pane sections like Windows Mail: "Accounts" and "Folders" */
+#folderTree > li > ul::before,
+#folderTree li[data-server-type] > ul::before {
+  display: block !important;
+  padding: 14px 12px 6px !important;
+  color: var(--wm-nav-text-2) !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+}
+
+#folderTree > li > ul::before {
+  content: var(--wm-label-accounts, "Accounts") !important;
+}
+
+#folderTree li[data-server-type] > ul::before {
+  content: var(--wm-label-folders, "Folders") !important;
+  padding-top: 10px !important;
+}
+
+/* compose ribbon: "Format | Insert | Options" */
+#FormatToolbox:not([wm-ribbon="format"])[wm-ribbon] > #FormatToolbar {
+  display: none !important;
+}
+
+#FormatToolbox[wm-ribbon="insert"] > .wm-ribbon-panel[data-panel="insert"],
+#FormatToolbox[wm-ribbon="options"] > .wm-ribbon-panel[data-panel="options"] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  margin: 4px 16px 8px !important;
+  padding: 4px 8px !important;
+  background-color: var(--wm-bg-2) !important;
+  border-radius: 4px !important;
+}
+
+.wm-ribbon-button {
+  appearance: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 4px 10px !important;
+  background: none !important;
+  border: none !important;
+  border-radius: 4px !important;
+  color: var(--wm-text) !important;
+  font: inherit !important;
+}
+
+.wm-ribbon-button:hover {
+  background-color: var(--wm-border) !important;
+}
+
+.wm-ribbon-button[aria-pressed="true"] {
+  background-color: var(--wm-selected) !important;
+  color: var(--wm-selected-text) !important;
+}
+
+/* collapsed folder pane (add-on icon rail): no section labels */
+body[wm-sidebar-collapsed] #folderTree ul::before {
+  display: none !important;
 }

@@ -5,7 +5,7 @@
 Makes Thunderbird look and behave like the Windows 10/11 **Mail** app (including Calendar and Contacts), in light and dark.
 Everything ships as one add-on, **Windows Mail Dock**:
 
-- **Look** (option, on by default): blue navigation pane, flat lists, underline input fields, larger font, Mail/Calendar/Contacts/Tasks/Settings as a bar at the bottom left, Calendar and Address Book in the same style, light and dark (follows Windows).
+- **Look** (option, on by default): dark blue navigation pane with "Accounts" and "Folders" sections, message cards with initials avatars grouped by date, "All / Unread" tabs, "Format / Insert / Options" tabs when writing, flat lists, underline input fields, larger font, Mail/Calendar/Contacts/Tasks/Settings as a bar at the bottom left, Calendar and Address Book in the same style, light and dark (follows Windows).
 - **Behaviour**: new message / reply / forward opens right in the reading pane instead of a separate window (with a "Discard" button), a "Close" button for opened messages, a start page with heise online / Developer / Security / Make when no message is selected (links open in the browser), split view (click a message while writing: it opens next to the draft, width adjustable), collapsible left pane (icon rail) shared by Mail, Calendar and Address Book with one common width, hideable message list. The bottom bar always matches the width of the left pane; what does not fit moves into a kebab menu (⋮). Toolbar buttons of the message header and the compose window never wrap, overflow goes into a ⋮ menu.
 
 Tested with Thunderbird 153 ESR on Windows 11.
@@ -21,6 +21,17 @@ Demo profile with made-up data.
 | Collapsed pane, hidden message list | ![Compact light](screenshots/compact-light.png) | ![Compact dark](screenshots/compact-dark.png) |
 | Calendar | ![Calendar light](screenshots/calendar-light.png) | ![Calendar dark](screenshots/calendar-dark.png) |
 | Contacts | ![Contacts light](screenshots/contacts-light.png) | ![Contacts dark](screenshots/contacts-dark.png) |
+
+## Compared with Windows Mail
+
+| | Thunderbird with Windows Mail Dock | Windows 10 Mail |
+|---|---|---|
+| Mail, compose in the reading pane | ![Thunderbird](screenshots/compose-light.png) | ![Windows 10 Mail](https://upload.wikimedia.org/wikipedia/en/0/03/Windows_Mail.png) |
+| Calendar | ![Thunderbird calendar](screenshots/calendar-light.png) | ![Windows 10 Calendar](https://upload.wikimedia.org/wikipedia/en/c/c1/Windows_10_Calendar.png) |
+| Contacts | ![Thunderbird contacts](screenshots/contacts-light.png) | ![Windows 10 People](https://upload.wikimedia.org/wikipedia/en/d/de/MicrosoftPeople.png) |
+
+Windows screenshots: © Microsoft, shown from Wikipedia ([Mail](https://en.wikipedia.org/wiki/File:Windows_Mail.png), [Calendar](https://en.wikipedia.org/wiki/File:Windows_10_Calendar.png), [People](https://en.wikipedia.org/wiki/File:MicrosoftPeople.png)) and not part of this repository.
+Thunderbird has no "Focused / Other" inbox, so the add-on offers "All / Unread" tabs in that place.
 
 ## Install
 

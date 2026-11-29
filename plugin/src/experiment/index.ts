@@ -6,6 +6,7 @@
  * global object.
  */
 
+import { hideUnifinderOnce } from "./calendar/unifinder";
 import { removeEmbed } from "./compose/embed";
 import { startIntercept, stopIntercept } from "./compose/intercept";
 import { patchComposeService, unpatchComposeService } from "./compose/service";
@@ -31,6 +32,7 @@ function layoutTick(): void {
   guarded("syncSidebarWidth", syncSidebarWidth);
   guarded("updateHeaderOverflow", () => updateHeaderOverflow(currentAbout3()));
   guarded("updateSpacesBar", updateSpacesBar);
+  if (themeState() != "off") guarded("hideUnifinderOnce", hideUnifinderOnce);
 }
 
 function start(): void {

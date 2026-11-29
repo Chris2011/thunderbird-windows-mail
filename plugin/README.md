@@ -47,9 +47,12 @@ src/options.ts                    options page (look on/off)
 src/experiment/index.ts           experiment entry: start/stop, timers
   core/        environment helpers, prefs, i18n, log, stylesheets (add-on CSS, bundled theme)
   compose/     embedding messengercompose.xhtml into the reading pane, compose service wrapper,
-               window interception fallback, Discard button, compose toolbar overflow
+               window interception fallback, Discard button, compose toolbar overflow,
+               "Format / Insert / Options" ribbon tabs
   reading-pane/ pane patching, start page and site bar, split view, Close button
   message-header/ header toolbar overflow into the "More" menu
+  message-list/ initials avatars on the cards, "All / Unread" tabs
+  calendar/    hides the event search list once (not part of Windows Calendar)
   sidebar/     collapsible left pane (icon rail) and shared width for Mail, Calendar, Address Book
   spaces/      bottom spaces bar width and kebab menu
   ui/          generic toolbar overflow
