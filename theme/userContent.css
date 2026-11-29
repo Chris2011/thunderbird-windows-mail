@@ -1,0 +1,153 @@
+/* Windows Mail Look - Adressbuch (about:addressbook)
+   Thunderbird lädt das Adressbuch wie eine Inhaltsseite, deshalb steht
+   das Styling hier und nicht in userChrome.css. Farben wie dort. */
+
+@-moz-document url-prefix("about:addressbook") {
+
+  :root {
+    --wm-accent: #0067C0;
+    --wm-accent-text: #005FB8;
+    --wm-nav: #0063B1;
+    --wm-nav-text: #FFFFFF;
+    --wm-nav-text-2: rgba(255, 255, 255, 0.82);
+    --wm-nav-hover: rgba(255, 255, 255, 0.14);
+    --wm-nav-selected: rgba(255, 255, 255, 0.26);
+    --wm-bg: #FFFFFF;
+    --wm-bg-2: #F3F3F3;
+    --wm-border: #E1E1E1;
+    --wm-text: #1A1A1A;
+    --wm-text-2: #5A5A5A;
+    --wm-selected: #CCE4F7;
+    --wm-selected-text: #1A1A1A;
+
+    --selected-item-color: var(--wm-accent) !important;
+    --selected-item-text-color: #FFFFFF !important;
+    --sidebar-background-color: var(--wm-nav) !important;
+    --sidebar-text-color: var(--wm-nav-text) !important;
+    --sidebar-border-color: transparent !important;
+    --ab-icons-color: var(--wm-nav-text) !important;
+    --search-bar-background: transparent !important;
+    --search-bar-focus-background: transparent !important;
+    --search-bar-border-color: transparent !important;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --wm-accent-text: #60CDFF;
+      --wm-nav: #0F3B66;
+      --wm-nav-hover: rgba(255, 255, 255, 0.10);
+      --wm-nav-selected: rgba(255, 255, 255, 0.20);
+      --wm-bg: #1F1F1F;
+      --wm-bg-2: #2B2B2B;
+      --wm-border: #3A3A3A;
+      --wm-text: #F2F2F2;
+      --wm-text-2: #C8C8C8;
+      --wm-selected: #1F4A75;
+      --wm-selected-text: #FFFFFF;
+    }
+  }
+
+  /* Linke Leiste: Adressbücher, blau wie die Ordnerleiste */
+  #booksPane,
+  #booksPaneHeaderBar,
+  .books-pane-bottom {
+    background-color: var(--wm-nav) !important;
+    color: var(--wm-nav-text) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+  }
+
+  #booksPaneHeaderBar button {
+    color: var(--wm-nav-text) !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 4px !important;
+  }
+
+  #booksPaneHeaderBar button:hover {
+    background-color: var(--wm-nav-hover) !important;
+  }
+
+  #booksPaneCreateContact {
+    font-weight: 600 !important;
+  }
+
+  .books-pane-bottom button {
+    color: var(--wm-nav-text) !important;
+  }
+
+  #books :is(.bookRow-container, .listRow-container) {
+    min-height: 40px !important;
+    border-radius: 0 !important;
+    margin-inline: 0 !important;
+    color: var(--wm-nav-text) !important;
+    background-color: transparent !important;
+    fill: transparent !important;
+    stroke: var(--wm-nav-text) !important;
+  }
+
+  #books :is(.bookRow-container, .listRow-container):hover {
+    background-color: var(--wm-nav-hover) !important;
+  }
+
+  #books :is(.bookRow, .listRow).selected > :is(.bookRow-container, .listRow-container),
+  #books:focus :is(.bookRow, .listRow).selected > :is(.bookRow-container, .listRow-container) {
+    background-color: var(--wm-nav-selected) !important;
+    color: var(--wm-nav-text) !important;
+    outline: none !important;
+  }
+
+  /* Kontaktliste und Details */
+  #cardsPane,
+  #cardsPaneHeader,
+  #detailsPane,
+  #cards {
+    background-color: var(--wm-bg) !important;
+    color: var(--wm-text) !important;
+  }
+
+  #cards {
+    border-color: var(--wm-border) !important;
+  }
+
+  /* Flache Liste statt Kärtchen, wie bei der Mail-Liste */
+  #cards {
+    --tree-card-block: 0px !important;
+    --tree-card-inline: 0px !important;
+  }
+
+  #cards tr[is="ab-card-row"] td > .card-container {
+    border-radius: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid var(--wm-border) !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    background-color: var(--wm-bg) !important;
+    color: var(--wm-text) !important;
+  }
+
+  #cards tr[is="ab-card-row"]:hover td > .card-container {
+    background-color: var(--wm-bg-2) !important;
+  }
+
+  #cards tr[is="ab-card-row"].selected td > .card-container,
+  .selected-card {
+    background-color: var(--wm-selected) !important;
+    color: var(--wm-selected-text) !important;
+  }
+
+  .ab-card-second-line {
+    color: var(--wm-text-2) !important;
+  }
+
+  /* Suchfeld: nur eine Linie */
+  search-bar,
+  #searchInput {
+    border-bottom: 1px solid var(--wm-border) !important;
+    border-radius: 0 !important;
+  }
+
+  search-bar:focus-within,
+  #searchInput:focus-within {
+    border-bottom: 2px solid var(--wm-accent-text) !important;
+  }
+}

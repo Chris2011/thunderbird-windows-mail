@@ -1,0 +1,1 @@
+browser.composeDock.start();
