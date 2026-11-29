@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Thunderbird add-on: Windows Mail style compose in the reading pane, split view, collapsible panes and more.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
