@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Windows Mail Dock",
-  "version": "2.9",
+  "version": "3.0",
   "description": "Verfassen direkt im Lesebereich statt im eigenen Fenster; Startseite (heise.de), wenn der Lesebereich leer ist.",
   "browser_specific_settings": {
     "gecko": {

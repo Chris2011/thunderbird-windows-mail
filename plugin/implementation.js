@@ -40,12 +40,12 @@ log("Skript geladen");
 // Nutzt die Farben des Windows-Mail-Themes (--wm-*), falls vorhanden,
 // sonst Thunderbirds eigene Farben.
 const DOCK_CSS = `
-#messagePane[wm-composing] > :not(#wmComposeFrame, #messageBrowser, #multiMessageBrowser) { display: none !important; }
+#messagePane[wm-composing] > :not(#wmComposeFrame, #messageBrowser, #multiMessageBrowser, #wmSplitHandle) { display: none !important; }
 #messagePane[wm-composing]:not([wm-split]) > :is(#messageBrowser, #multiMessageBrowser) { display: none !important; }
 #messagePane[wm-composing][wm-split] { flex-direction: row !important; }
-#messagePane[wm-composing][wm-split] > #wmComposeFrame { order: 1; flex: 1 1 0; min-width: 0; width: auto; }
+#messagePane[wm-composing][wm-split] > #wmComposeFrame { order: 1; flex: 0 0 var(--wm-split-ratio, 50%); min-width: 0; width: auto; }
 #messagePane[wm-composing][wm-split] > :is(#messageBrowser, #multiMessageBrowser):not([hidden]) {
-  order: 2; flex: 1 1 0; min-width: 0; height: auto;
+  order: 3; flex: 1 1 0; min-width: 0; height: auto;
   border-inline-start: 1px solid var(--wm-border, var(--splitter-color));
 }
 #wmComposeFrame { flex: 1 1 auto; width: 100%; height: 100%; border: none; }
@@ -70,6 +70,37 @@ const DOCK_CSS = `
   border-bottom-color: currentColor; font-weight: 600;
 }
 #wmCloseMessage { list-style-image: var(--icon-close); }
+/* Knöpfe zum Ein-/Ausklappen (Ordnerleiste, Mail-Liste) */
+.wm-pane-toggle {
+  appearance: none; background: transparent; border: none; border-radius: 4px; margin: 0 2px;
+  min-width: 36px; height: 32px; padding: 0; cursor: pointer; color: inherit;
+  font: 16px "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif;
+}
+.wm-pane-toggle:hover { background-color: rgba(127, 127, 127, 0.2); }
+/* Ordnerleiste eingeklappt: schmale Leiste nur mit Symbolen */
+body[wm-folders-collapsed] { --folderPaneSplitter-width: 56px !important; }
+body[wm-folders-collapsed] #folderPane { min-inline-size: 56px !important; }
+body[wm-folders-collapsed] #folderPaneSplitter { display: none !important; }
+body[wm-folders-collapsed] #folderPaneHeaderBar { flex-direction: column !important; align-items: center !important; padding-inline: 0 !important; }
+body[wm-folders-collapsed] #folderPaneHeaderBar > :not(.wm-pane-toggle, #folderPaneWriteMessage) { display: none !important; }
+body[wm-folders-collapsed] #wmToggleFolders { order: -2 !important; }
+body[wm-folders-collapsed] #wmToggleThreads { order: -1 !important; }
+body[wm-folders-collapsed] #folderPaneWriteMessage { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; }
+body[wm-folders-collapsed] #folderTree :is(.name, .unread-count, .total-count, .folder-size, .twisty, .mode-container) { display: none !important; }
+body[wm-folders-collapsed] #folderTree li > .container { justify-content: center !important; padding-inline: 0 !important; }
+body[wm-folders-collapsed] #folderTree ul { --depth: 0 !important; --indent: 0px !important; }
+/* Mail-Liste ausgeblendet (senkrechtes Layout): Lesebereich bekommt den Platz */
+body.layout-vertical:not(.account-central)[wm-threads-collapsed] :is(#threadPane, #messagePaneSplitter) { display: none !important; }
+body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
+  grid-template-columns: minmax(auto, var(--folderPaneSplitter-width)) min-content 0 0 minmax(auto, 1fr) !important;
+}
+/* Ziehgriff zwischen Entwurf und Mail in der Split-Ansicht */
+#wmSplitHandle { display: none; }
+#messagePane[wm-composing][wm-split] > #wmSplitHandle {
+  display: block; order: 2; flex: 0 0 6px; cursor: col-resize;
+  background-color: var(--wm-border, var(--splitter-color));
+}
+#messagePane[wm-composing][wm-split] > #wmSplitHandle:hover { background-color: var(--wm-accent-text, var(--selected-item-color)); }
 #header-view-toolbar { flex-wrap: nowrap !important; }
 #header-view-toolbar > [wm-overflow], #composeToolbar2 > [wm-overflow] { display: none !important; }
 #wmComposeMore { display: none !important; }
@@ -178,8 +209,8 @@ function updateSiteBar(about3) {
 // Das Theme legt die Leiste waagerecht unten links ab, Breite = --wm-pane-width.
 // Hier folgt die Breite der linken Leiste des aktiven Tabs (Ordner, Kalender,
 // Adressbücher). Passt nicht alles hinein, wandern Knöpfe in ein "⋯"-Menü.
-const OVERFLOW_ORDER = ["chatButton", "tasksButton", "addressBookButton", "calendarButton"];
-const MIN_BAR = 96;
+const OVERFLOW_ORDER = ["chatButton", "tasksButton", "addressBookButton", "calendarButton", "mailButton"];
+const MIN_BAR = 56;
 let barTimer = null;
 let lastBar = "";
 const buttonWidths = new Map();
@@ -409,6 +440,75 @@ function updateComposeOverflow(win) {
     log("updateComposeOverflow", e);
   }
 }
+// ---------- Ordnerleiste / Mail-Liste ein- und ausklappen ----------
+const PREF_FOLDERS = "extensions.wm-dock.foldersCollapsed";
+const PREF_THREADS = "extensions.wm-dock.threadsCollapsed";
+const PREF_SPLIT = "extensions.wm-dock.splitRatio";
+
+function applyPaneState(about3) {
+  try {
+    const doc = about3.document;
+    const folders = Services.prefs.getBoolPref(PREF_FOLDERS, false);
+    const threads = Services.prefs.getBoolPref(PREF_THREADS, false);
+    doc.body.toggleAttribute("wm-folders-collapsed", folders);
+    doc.body.toggleAttribute("wm-threads-collapsed", threads);
+    const f = doc.getElementById("wmToggleFolders");
+    const t = doc.getElementById("wmToggleThreads");
+    if (f) f.title = folders ? "Ordnerleiste aufklappen" : "Ordnerleiste einklappen";
+    if (t) t.title = threads ? "Mail-Liste einblenden" : "Mail-Liste ausblenden";
+  } catch (e) {
+    log("applyPaneState", e);
+  }
+}
+
+function addPaneToggles(about3) {
+  const doc = about3.document;
+  const header = doc.getElementById("folderPaneHeaderBar");
+  if (!header || doc.getElementById("wmToggleFolders")) return;
+  const make = (id, glyph, pref, order) => {
+    const b = doc.createElementNS(HTML_NS, "button");
+    b.id = id;
+    b.className = "wm-pane-toggle";
+    b.textContent = glyph;
+    b.style.order = order; // Kopfzeile ist "row-reverse": höchste Zahl = ganz links
+    b.addEventListener("click", () => {
+      Services.prefs.setBoolPref(pref, !Services.prefs.getBoolPref(pref, false));
+      applyPaneState(about3);
+    });
+    return b;
+  };
+  header.append(make("wmToggleThreads", "", PREF_THREADS, 10), make("wmToggleFolders", "", PREF_FOLDERS, 11));
+  applyPaneState(about3);
+}
+
+// ---------- Ziehgriff der Split-Ansicht ----------
+function addSplitHandle(about3, pane) {
+  const doc = about3.document;
+  doc.getElementById("wmSplitHandle")?.remove();
+  const handle = doc.createElementNS(HTML_NS, "div");
+  handle.id = "wmSplitHandle";
+  handle.title = "Ziehen zum Ändern der Breite";
+  pane.style.setProperty("--wm-split-ratio", Services.prefs.getStringPref(PREF_SPLIT, "50%"));
+  handle.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    const move = ev => {
+      const r = pane.getBoundingClientRect();
+      const ratio = Math.min(0.8, Math.max(0.2, (ev.clientX - r.left) / r.width));
+      pane.style.setProperty("--wm-split-ratio", (ratio * 100).toFixed(1) + "%");
+    };
+    const up = ev => {
+      handle.releasePointerCapture(ev.pointerId);
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+      Services.prefs.setStringPref(PREF_SPLIT, pane.style.getPropertyValue("--wm-split-ratio"));
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+  });
+  pane.append(handle);
+}
+
 // ---------- "Schließen" in der Kopfzeile einer geöffneten Mail ----------
 // Hebt die Auswahl auf -> Lesebereich leer -> Startseite (heise).
 function closeMessage(about3) {
@@ -445,6 +545,7 @@ function patchPane(about3) {
   about3.document.documentElement.setAttribute("wm-dynamic-bar", "true"); // Theme: Ordnerleiste darf schmaler werden
   addDockStyles(about3);
   addSiteBar(about3, pane);
+  addPaneToggles(about3);
   for (const name of ["displayMessage", "displayMessages", "clearAll", "displayWebPage", "clearWebPage"]) {
     const orig = pane[name];
     pane[name] = function (...args) {
@@ -473,6 +574,7 @@ function patchAllPanes() {
     const w = tab.chromeBrowser && tab.chromeBrowser.contentWindow;
     if (tab.mode && tab.mode.name == "mail3PaneTab" && w && w.document.readyState == "complete") {
       patchPane(w);
+      applyPaneState(w);
       const pane = w.document.getElementById("messagePane");
       if (pane) ensureMessageCloseButton(w, pane);
     }
@@ -489,6 +591,7 @@ function removeEmbed() {
     frame.remove(); // löst ComposeUnload im eingebetteten Fenster aus
     pane.removeAttribute("wm-composing");
     pane.removeAttribute("wm-split");
+    about3.document.getElementById("wmSplitHandle")?.remove();
     // Gewählte Mail wieder anzeigen, sonst Startseite.
     if (about3.gDBView && about3.gDBView.numSelected > 0) {
       about3.threadTree.dispatchEvent(new about3.CustomEvent("select"));
@@ -653,6 +756,7 @@ function startEmbed(args) {
   pane.setAttribute("wm-composing", "true");
   pane.removeAttribute("wm-split"); // neue Nachricht: zuerst nur der Entwurf
   pane.append(frame);
+  addSplitHandle(about3, pane);
   frame.addEventListener("load", () => {
     if (embed && embed.frame == frame && frame.contentWindow) onComposeLoaded(frame.contentWindow);
   }, true);
