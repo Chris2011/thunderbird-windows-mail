@@ -344,7 +344,7 @@ function patchAllPanes() {
 // ---------- Verfassen im Lesebereich ----------
 function removeEmbed() {
   if (!embed) return;
-  const { about3, frame } = embed;
+  const { about3, frame, pendingArgs } = embed;
   embed = null;
   try {
     const pane = about3.document.getElementById("messagePane");
@@ -360,6 +360,83 @@ function removeEmbed() {
   } catch (e) {
     log("removeEmbed", e);
   }
+  // Wartete eine neue Nachricht darauf, dass der alte Entwurf gespeichert ist?
+  if (pendingArgs) {
+    about3.setTimeout(() => {
+      if (!embed) startEmbed(pendingArgs);
+    }, 0);
+  }
+}
+
+// Zum Mail-Tab mit dem eingebetteten Entwurf wechseln und hineinspringen.
+function focusEmbed() {
+  if (!embed) return;
+  try {
+    const main = mainWindow();
+    const tabmail = main.document.getElementById("tabmail");
+    const tab = tabmail.tabInfo.find(t => t.chromeBrowser && t.chromeBrowser.contentWindow == embed.about3);
+    if (tab && tabmail.currentTabInfo != tab) tabmail.switchToTab(tab);
+    main.focus();
+    embed.frame.focus();
+    const w = embed.win;
+    if (w) {
+      // Leeres "An" -> dorthin, sonst in den Text
+      const to = w.document.querySelector(".address-row:not(.hidden) .address-input");
+      const hasRecipients = w.document.querySelector(".address-pill");
+      if (to && !hasRecipients) to.focus();
+      else w.document.getElementById("messageEditor")?.contentWindow?.focus();
+    }
+  } catch (e) {
+    log("focusEmbed", e);
+  }
+}
+
+// Neue Verfassen-Anfrage, während schon ein Entwurf eingebettet ist.
+// Neue Nachricht + offene neue Nachricht -> dorthin springen.
+// Sonst ersetzen: unverändert sofort, verändert mit Thunderbirds Frage
+// (Speichern -> nach dem Speichern ersetzen, Verwerfen -> sofort, Abbrechen -> bleiben).
+function isPlainNew(args) {
+  const p = args[0];
+  if (!(p instanceof Ci.nsIMsgComposeParams)) return false;
+  if (p.type != Ci.nsIMsgCompType.New || p.originalMsgURI) return false;
+  const f = p.composeFields;
+  return !f || (!f.to && !f.cc && !f.bcc && !f.subject && !f.body && !(f.attachments && f.attachments.hasMoreElements && f.attachments.hasMoreElements()));
+}
+
+function requestEmbed(args) {
+  if (!embed) return startEmbed(args);
+  const w = embed.win;
+  // Noch beim Laden, oder neue Nachricht + offene neue Nachricht -> hinspringen
+  if (!w || (isPlainNew(args) && w.gComposeType == Ci.nsIMsgCompType.New)) {
+    log("Neue Nachricht: zur offenen springen");
+    focusEmbed();
+    return true;
+  }
+  focusEmbed();
+  let canClose = true;
+  try {
+    if (w && typeof w.ComposeCanClose == "function") canClose = w.ComposeCanClose();
+  } catch (e) {
+    log("ComposeCanClose", e);
+  }
+  if (!canClose) {
+    if (w && w.gCloseWindowAfterSave) {
+      // Wird gespeichert und danach geschlossen -> dann die neue öffnen
+      embed.pendingArgs = args;
+      log("Entwurf wird gespeichert, neue Nachricht folgt");
+    } else {
+      log("Ersetzen abgebrochen");
+    }
+    return true;
+  }
+  log("Entwurf ersetzt");
+  try {
+    if (w && w.MsgComposeCloseWindow) w.MsgComposeCloseWindow(); // ruft removeEmbed
+  } catch (e) {
+    log("ersetzen", e);
+  }
+  removeEmbed();
+  return startEmbed(args);
 }
 
 // "Verwerfen" wie bei Windows Mail: schließt ohne zu speichern.
@@ -417,7 +494,6 @@ function onComposeLoaded(win) {
 
 // Verfassen im Lesebereich starten (args wie window.arguments). true = übernommen.
 function canEmbed() {
-  if (embed) return null; // schon ein Entwurf im Lesebereich -> normales Fenster
   const about3 = currentAbout3();
   if (!about3) return null; // kein Mail-Tab aktiv -> normales Fenster
   const pane = about3.document.getElementById("messagePane");
@@ -462,7 +538,7 @@ function composeWindowDirect(url, hdr, uri, type, format, identity, from, msgWin
     const plain = SIMPLE_TYPES.has(type) &&
       !(type == Ci.nsIMsgCompType.New && uri) && // neu an Newsgroup
       !(selection && !selection.isCollapsed); // Antwort nur mit markiertem Text
-    if (plain && canEmbed()) {
+    if (plain && (embed || canEmbed())) {
       const params = Cc["@mozilla.org/messengercompose/composeparams;1"].createInstance(Ci.nsIMsgComposeParams);
       params.type = type;
       params.format = format;
@@ -473,7 +549,7 @@ function composeWindowDirect(url, hdr, uri, type, format, identity, from, msgWin
       const fields = Cc["@mozilla.org/messengercompose/composefields;1"].createInstance(Ci.nsIMsgCompFields);
       if (from) fields.from = from;
       params.composeFields = fields;
-      if (startEmbed([params])) {
+      if (requestEmbed([params])) {
         log("Verfassen direkt eingebettet, Typ", type);
         return;
       }
@@ -486,7 +562,7 @@ function composeWindowDirect(url, hdr, uri, type, format, identity, from, msgWin
 
 function composeWithParamsDirect(chrome, params) {
   try {
-    if (startEmbed([params])) {
+    if ((embed || canEmbed()) && requestEmbed([params])) {
       log("Verfassen direkt eingebettet (Parameter)");
       return;
     }
@@ -542,11 +618,11 @@ function tryIntercept(win) {
       (win.arguments && win.arguments[0] instanceof Ci.nsIMsgComposeParams);
     if (!isCompose || !win.arguments) return false;
     win.__wmChecked = true;
-    if (!canEmbed()) return false;
+    if (!embed && !canEmbed()) return false;
     const args = Array.from(win.arguments);
     try { win.stop(); } catch (e) {}
     win.close();
-    startEmbed(args);
+    requestEmbed(args);
     log("Verfassen-Fenster abgefangen");
     return true;
   } catch (e) {
