@@ -126,3 +126,29 @@ body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
 .wm-ribbon-panel {
   display: none;
 }
+
+/* Animations (300 ms): panes collapsing/expanding and the mini month changing.
+   wm-animating is only set during a toggle, so dragging a splitter stays direct. */
+:root[wm-animating] body,
+:root[wm-animating] #calSidebar {
+  transition: grid-template-columns 300ms ease, width 300ms ease, min-width 300ms ease !important;
+}
+
+@keyframes wm-slide-next {
+  from { opacity: 0; transform: translateX(32px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes wm-slide-prev {
+  from { opacity: 0; transform: translateX(-32px); }
+  to { opacity: 1; transform: none; }
+}
+
+.minimonth-cal-box[wm-slide="next"] { animation: wm-slide-next 300ms ease-out; }
+.minimonth-cal-box[wm-slide="prev"] { animation: wm-slide-prev 300ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[wm-animating] body,
+  :root[wm-animating] #calSidebar { transition: none !important; }
+  .minimonth-cal-box[wm-slide] { animation: none; }
+}

@@ -641,15 +641,23 @@ global-search-bar:focus-within {
   color: var(--wm-nav-text) !important;
 }
 
+/* the month fills the pane width (Thunderbird centres it at its content width) */
+#calMinimonthBox > #calMinimonth {
+  flex: 1 1 auto !important;
+  margin-inline: 8px !important;
+}
+
 #calSidebar .minimonth-cal-box {
-  inline-size: 100%;
+  inline-size: 100% !important;
+  table-layout: fixed !important;
   padding: 4px 0 !important;
 }
 
-/* month/year header like Windows Calendar: "November 2026" on the left, up/down arrows on the right */
+/* month/year header: "‹ November 2026 ›" - back on the left, forward on the right */
 #calSidebar .minimonth-header.minimonth-month-box {
   display: flex !important;
   align-items: center !important;
+  justify-content: center !important;
   padding: 0 4px !important;
 }
 
@@ -668,23 +676,22 @@ global-search-bar:focus-within {
   order: 1;
   inline-size: auto !important;
   field-sizing: content;
-  padding: 0 4px 0 0 !important;
+  padding: 0 2px !important;
   border: none !important;
   font-weight: 600 !important;
-  text-align: start !important;
+  text-align: center !important;
 }
 
 #calSidebar .minimonth-year-name {
   order: 2;
 }
 
-#calSidebar :is(.months-back-button, .months-forward-button) {
-  order: 3;
-  transform: rotate(90deg);
+#calSidebar .months-back-button {
+  order: 0;
 }
 
-#calSidebar .months-back-button {
-  margin-inline-start: auto !important;
+#calSidebar .months-forward-button {
+  order: 3;
 }
 
 #calSidebar calendar-minimonth button,

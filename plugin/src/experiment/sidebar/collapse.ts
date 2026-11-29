@@ -26,7 +26,33 @@ function makeToggle(doc: Document, id: string, glyph: string, onClick: () => voi
   return button;
 }
 
+const ANIMATION_MS = 300;
+
+/** Enables the width transition in a document just for one toggle (not while dragging a splitter). */
+function animate(doc: Document | null | undefined): void {
+  const root = doc?.documentElement;
+  if (!root) return;
+  root.setAttribute("wm-animating", "true");
+  doc!.defaultView?.setTimeout(() => root.removeAttribute("wm-animating"), ANIMATION_MS + 50);
+}
+
+function sidebarDocuments(): Document[] {
+  const docs: Document[] = [];
+  const main = mainWindow();
+  if (main) docs.push(main.document);
+  for (const tab of allTabs()) {
+    try {
+      if (isMailTab(tab)) docs.push(tab.chromeBrowser?.contentDocument);
+      else if (isAddressBookTab(tab)) docs.push(tab.browser?.contentDocument);
+    } catch {
+      // tab not ready
+    }
+  }
+  return docs.filter(Boolean);
+}
+
 function toggleSidebar(): void {
+  sidebarDocuments().forEach(animate);
   setBool(PREF.sidebarCollapsed, !isCollapsed());
   resetWidthSync(); // restore the shared width after expanding
   applyAllSidebars();
@@ -54,6 +80,7 @@ export function addMailToggles(about3: ChromeWindow): void {
   const header = doc.getElementById("folderPaneHeaderBar");
   if (!header || doc.getElementById("wmToggleFolders")) return;
   const list = makeToggle(doc, "wmToggleThreads", GLYPH_LIST, () => {
+    animate(doc);
     setBool(PREF.threadsCollapsed, !getBool(PREF.threadsCollapsed));
     applyMailState(about3);
   });

@@ -6,11 +6,12 @@
  * global object.
  */
 
+import { installMonthSlide } from "./calendar/month-slide";
 import { hideUnifinderOnce } from "./calendar/unifinder";
 import { removeEmbed } from "./compose/embed";
 import { startIntercept, stopIntercept } from "./compose/intercept";
 import { patchComposeService, unpatchComposeService } from "./compose/service";
-import { createTimer, currentAbout3 } from "./core/env";
+import { createTimer, currentAbout3, mainWindow } from "./core/env";
 import { initI18n } from "./core/i18n";
 import { applyTheme, removeTheme, setThemeEnabled, themeState } from "./core/theme";
 import { guarded, log } from "./core/log";
@@ -32,6 +33,7 @@ function layoutTick(): void {
   guarded("syncSidebarWidth", syncSidebarWidth);
   guarded("updateHeaderOverflow", () => updateHeaderOverflow(currentAbout3()));
   guarded("updateSpacesBar", updateSpacesBar);
+  guarded("installMonthSlide", () => installMonthSlide(mainWindow()));
   if (themeState() != "off") guarded("hideUnifinderOnce", hideUnifinderOnce);
 }
 

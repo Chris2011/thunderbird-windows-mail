@@ -48,7 +48,23 @@ export async function runDevScenario(): Promise<void> {
     }
     about3.displayFolder(inbox.URI);
     await wait(main, 2500);
-    if (scenario == "message") {
+    if (scenario == "animate") {
+      // Measures the animations: folder pane width and mini month style over time
+      const pane = about3.document.getElementById("folderPane");
+      about3.document.getElementById("wmToggleFolders")?.click();
+      for (const ms of [0, 100, 200, 400]) {
+        log("animate folderPane", ms, Math.round(pane.getBoundingClientRect().width));
+        await wait(main, ms == 0 ? 100 : ms == 100 ? 100 : 200);
+      }
+      await wait(main, 1500);
+      log("animate folderPane later", Math.round(pane.getBoundingClientRect().width), about3.document.body.hasAttribute("wm-sidebar-collapsed"), about3.getComputedStyle(about3.document.body).gridTemplateColumns, about3.getComputedStyle(about3.document.body).transitionProperty);
+      const month = main.document.getElementById("calMinimonth");
+      month?.querySelector(".months-forward-button")?.click();
+      await wait(main, 100);
+      const grid = month?.querySelector(".minimonth-cal-box");
+      const style = grid && main.getComputedStyle(grid);
+      log("animate month", grid?.getAttribute("wm-slide"), style?.animationName, style?.opacity);
+    } else if (scenario == "message") {
       about3.threadTree.selectedIndex = messageRow(about3, 0);
     } else if (scenario == "compose" || scenario == "split") {
       MailServices.compose.OpenComposeWindowWithParams(null, composeParams());
