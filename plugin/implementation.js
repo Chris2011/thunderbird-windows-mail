@@ -90,6 +90,10 @@ body[wm-sidebar-collapsed] #folderTree :is(.name, .unread-count, .total-count, .
 body[wm-sidebar-collapsed] #folderTree li > .container { justify-content: center !important; padding-inline: 0 !important; margin-inline: 0 !important; }
 body[wm-sidebar-collapsed] #folderTree .icon { margin-inline: 0 !important; }
 body[wm-sidebar-collapsed] #folderTree ul { --depth: 0 !important; --indent: 0px !important; }
+/* Gleiche Mindestbreite der linken Leiste in allen Bereichen */
+body:not([wm-sidebar-collapsed]) #folderPane { min-inline-size: 180px !important; }
+:root:not([wm-sidebar-collapsed]) #calSidebar { min-inline-size: 180px !important; }
+body:not([wm-sidebar-collapsed]) { --ab-pane-min-width: 180px !important; }
 /* Kalender: Leiste eingeklappt (gleicher Zustand wie die Ordnerleiste) */
 :root[wm-sidebar-collapsed] #calSidebar { width: 56px !important; min-width: 56px !important; max-width: 56px !important; }
 :root[wm-sidebar-collapsed] #calsidebar_splitter { display: none !important; }
@@ -296,6 +300,7 @@ function ensureMoreButton(main, bar) {
 }
 
 function updateSpacesBar() {
+  try { syncSidebarWidth(); } catch (e) {}
   try { updateHeaderOverflow(currentAbout3()); } catch (e) {}
   try {
     const main = mainWindow();
@@ -478,6 +483,7 @@ function makeToggle(doc, id, glyph, onClick) {
 
 function toggleSidebar() {
   Services.prefs.setBoolPref(PREF_SIDEBAR, !sidebarCollapsed());
+  sidebarSynced = false; // nach dem Aufklappen gemeinsame Breite wiederherstellen
   applyAllSidebars();
 }
 
@@ -552,6 +558,82 @@ function applyAddressBookState(abWin) {
     doc.body.toggleAttribute("wm-sidebar-collapsed", sidebarCollapsed());
   } catch (e) {
     log("applyAddressBookState", e);
+  }
+}
+
+// Gemeinsame Breite der linken Leiste in allen Bereichen.
+// Gemessen wird nur im aktiven Bereich (dort zieht der Nutzer); alle anderen
+// bekommen die gespeicherte Breite. Nach einem Bereichswechsel zuerst setzen.
+const PREF_SIDEBAR_WIDTH = "extensions.wm-dock.sidebarWidth";
+const SIDEBAR_MIN = 180;
+let lastSidebarTab = null;
+let sidebarSynced = false;
+
+function setPaneWidth(tab, main, w) {
+  try {
+    const px = w + "px";
+    switch (tab.mode && tab.mode.name) {
+      case "mail3PaneTab": {
+        // Über die Ziehleiste setzen, sonst setzt Thunderbird die Breite zurück
+        const sp = tab.chromeBrowser && tab.chromeBrowser.contentDocument && tab.chromeBrowser.contentDocument.getElementById("folderPaneSplitter");
+        if (sp && Math.round(sp.width || 0) != w) sp.width = w;
+        break;
+      }
+      case "calendar":
+      case "tasks": {
+        const side = main.document.getElementById("calSidebar");
+        if (side && side.style.width != px) { side.style.width = px; side.setAttribute("width", w); }
+        break;
+      }
+      case "addressBookTab": {
+        const sp = tab.browser && tab.browser.contentDocument && tab.browser.contentDocument.getElementById("booksSplitter");
+        if (sp && Math.round(sp.width || 0) != w) sp.width = w;
+        break;
+      }
+    }
+  } catch (e) {
+    log("setPaneWidth", e);
+  }
+}
+
+function syncSidebarWidth() {
+  try {
+    if (sidebarCollapsed()) return;
+    const main = mainWindow();
+    const tabmail = main && main.document.getElementById("tabmail");
+    const current = tabmail && tabmail.currentTabInfo;
+    if (!current) return;
+    let pref = Services.prefs.getIntPref(PREF_SIDEBAR_WIDTH, 0);
+    const measured = leftPaneWidth(main);
+    if (current != lastSidebarTab) {
+      lastSidebarTab = current;
+      sidebarSynced = false;
+    }
+    if (!pref && measured >= 100) {
+      pref = Math.max(SIDEBAR_MIN, Math.round(measured));
+      Services.prefs.setIntPref(PREF_SIDEBAR_WIDTH, pref);
+    }
+    if (!pref) return;
+    if (!sidebarSynced) {
+      // Erst die gemeinsame Breite herstellen (Thunderbird stellt beim Laden
+      // seine eigene wieder her); Abweichungen davor sind keine Nutzeränderung.
+      if (measured && Math.abs(measured - pref) <= 1) sidebarSynced = true;
+      else setPaneWidth(current, main, pref);
+    } else if (measured && measured >= 100 && Math.abs(measured - pref) > 1) {
+      // Nutzer hat gezogen -> neue gemeinsame Breite
+      pref = Math.max(SIDEBAR_MIN, Math.round(measured));
+      Services.prefs.setIntPref(PREF_SIDEBAR_WIDTH, pref);
+    }
+
+    for (const tab of tabmail.tabInfo) {
+      if (tab != current) setPaneWidth(tab, main, pref);
+    }
+    // Kalender teilt sich die Leiste zwischen "calendar" und "tasks"
+    if (current.mode && !["calendar", "tasks"].includes(current.mode.name)) {
+      setPaneWidth({ mode: { name: "calendar" } }, main, pref);
+    }
+  } catch (e) {
+    log("syncSidebarWidth", e);
   }
 }
 
