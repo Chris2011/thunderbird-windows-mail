@@ -747,14 +747,35 @@ global-search-bar:focus-within {
   font-weight: 600 !important;
 }
 
+/* spacing like the Windows Mail list: 12px edge, 32px avatar, 12px gap to the text */
+#threadTree .card-layout .card-container {
+  padding-inline: 12px !important;
+}
+
 #threadTree .card-layout:not([data-properties~="dummy"]) .thread-card-column:first-child {
+  position: relative !important;
   display: flex !important;
-  flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 2px !important;
-  min-inline-size: 36px !important;
-  margin-inline-end: 10px !important;
+  min-inline-size: 32px !important;
+  margin-inline-end: 12px !important;
+}
+
+/* subject starts under the sender (the column gap only belongs to the thread button) */
+#threadTree .card-layout .thread-card-dynamic-row {
+  column-gap: 0 !important;
+}
+
+#threadTree .card-layout .thread-card-button {
+  margin-inline-end: 6px !important;
+}
+
+/* "new" dot as a small badge on the avatar instead of a line of its own */
+#threadTree .card-layout:not([data-properties~="dummy"]) .read-status {
+  position: absolute !important;
+  top: calc(50% + 8px) !important;
+  inset-inline-start: 24px !important;
+  margin: 0 !important;
 }
 
 #threadTree .card-layout[data-properties~="dummy"] .wm-avatar {
