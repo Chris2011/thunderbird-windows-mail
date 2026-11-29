@@ -2,7 +2,7 @@
 
 Windows Mail behaviour for Thunderbird 140–153: compose in the reading pane, split view, collapsible panes,
 a start page with heise sections and toolbars that overflow into kebab menus.
-Works on its own; together with the [theme](../theme/) it looks like Windows Mail.
+The Windows Mail look ([theme/](theme/)) is bundled and can be switched off on the options page.
 
 ## Requirements
 
@@ -15,7 +15,8 @@ Works on its own; together with the [theme](../theme/) it looks like Windows Mai
 npm ci                 # install the pinned build tools
 npm run typecheck      # TypeScript check
 npm run build          # release build into dist/
-npm run package        # release build + artifacts/windows-mail-dock-<version>.xpi + -source.zip
+npm run package        # release build + artifacts/windows-mail-dock-<version>.xpi, -source.zip
+                       # and windows-mail-look-theme-<version>.zip (the look as userChrome.css)
 npm run check          # typecheck + package
 ```
 
@@ -39,9 +40,12 @@ Runtime log: `<profile>\wm-dock.log`.
 ## Source layout
 
 ```
+theme/         the look: userChrome.css, userContent.css (single source, bundled into the add-on)
+               and a standalone installer for use without the add-on
 src/background.ts                 starts the experiment API
+src/options.ts                    options page (look on/off)
 src/experiment/index.ts           experiment entry: start/stop, timers
-  core/        environment helpers, prefs, i18n, log, add-on stylesheet loader
+  core/        environment helpers, prefs, i18n, log, stylesheets (add-on CSS, bundled theme)
   compose/     embedding messengercompose.xhtml into the reading pane, compose service wrapper,
                window interception fallback, Discard button, compose toolbar overflow
   reading-pane/ pane patching, start page and site bar, split view, Close button
@@ -51,7 +55,7 @@ src/experiment/index.ts           experiment entry: start/stop, timers
   ui/          generic toolbar overflow
   styles/dock.css  all CSS injected by the add-on
   dev/         demo scenarios (development builds only)
-static/        manifest.json, schema.json, _locales (en, de), icons
+static/        manifest.json, schema.json, options page, _locales (en, de), icon
 scripts/build.mjs  build and packaging
 ```
 
@@ -60,7 +64,8 @@ scripts/build.mjs  build and packaging
 1. Bump the version in `package.json` and `static/manifest.json`; check `strict_max_version` against the
    newest tested Thunderbird.
 2. Push a tag `v<version>`. The GitHub workflow `release.yml` builds and attaches
-   `windows-mail-dock-<version>.xpi`, `windows-mail-dock-<version>-source.zip` and the theme zip to a GitHub release.
+   `windows-mail-dock-<version>.xpi`, `windows-mail-dock-<version>-source.zip` and
+   `windows-mail-look-theme-<version>.zip` to a GitHub release.
    (Locally: `npm ci && npm run check`.)
 3. On https://addons.thunderbird.net/developers/ → *Submit a New Add-on* (or *Upload New Version*):
    upload the `.xpi`, choose "On this site".
@@ -68,5 +73,6 @@ scripts/build.mjs  build and packaging
    `npm ci && npm run package` with Node.js 22; the output is `artifacts/windows-mail-dock-<version>.xpi`.
 5. Mention in the reviewer notes that this is an experiment add-on: it embeds the standard compose window
    (`messengercompose.xhtml`) into the 3-pane reading area and patches `MailServices.compose` so that compose
-   requests from the main window open there. No remote code, no data collection; the start page loads
+   requests from the main window open there. The bundled theme is registered with nsIStyleSheetService as
+   user sheets (the chrome part scoped with `@-moz-document` to chrome documents). No remote code, no data collection; the start page loads
    `https://www.heise.de/` sections in the reading pane and opens links in the default browser.

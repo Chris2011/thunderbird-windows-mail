@@ -18,6 +18,9 @@
     "64": "icons/icon.svg",
     "128": "icons/icon.svg"
   },
+  "options_ui": {
+    "page": "options/options.html"
+  },
   "background": {
     "scripts": ["background.js"]
   },

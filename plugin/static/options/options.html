@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font: message-box; font-size: 1rem; padding: 12px; color-scheme: light dark; }
+    label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+    p { margin: 6px 0 0 28px; opacity: 0.8; }
+    #status:empty { display: none; }
+  </style>
+</head>
+<body>
+  <label><input type="checkbox" id="theme"> <span data-i18n="themeOption"></span></label>
+  <p data-i18n="themeOptionHint"></p>
+  <p id="status"></p>
+  <script src="options.js"></script>
+</body>
+</html>

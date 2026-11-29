@@ -25,12 +25,6 @@ jobs:
       - run: npm run typecheck
       - run: npm run package
 
-      - name: Package theme
-        working-directory: .
-        run: |
-          version=$(node -p "require('./plugin/package.json').version")
-          mkdir -p plugin/artifacts
-          zip -j "plugin/artifacts/windows-mail-look-theme-${version}.zip" theme/* LICENSE
 
       - uses: actions/upload-artifact@v4
         with:

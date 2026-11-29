@@ -11,6 +11,7 @@ import { startIntercept, stopIntercept } from "./compose/intercept";
 import { patchComposeService, unpatchComposeService } from "./compose/service";
 import { createTimer, currentAbout3 } from "./core/env";
 import { initI18n } from "./core/i18n";
+import { applyTheme, removeTheme, setThemeEnabled, themeState } from "./core/theme";
 import { guarded, log } from "./core/log";
 import { runDevScenario } from "./dev/scenario";
 import { updateHeaderOverflow } from "./message-header/overflow";
@@ -35,6 +36,7 @@ function layoutTick(): void {
 function start(): void {
   if (started) return;
   started = true;
+  guarded("applyTheme", applyTheme);
   ensureStartPagePrefs();
   startIntercept();
   guarded("patchComposeService", patchComposeService);
@@ -55,6 +57,7 @@ function stop(): void {
   paneTimer = layoutTimer = null;
   cleanupSpacesBar();
   removeEmbed();
+  guarded("removeTheme", removeTheme);
 }
 
 (globalThis as any).composeDock = class extends ExtensionCommon.ExtensionAPI {
@@ -68,6 +71,12 @@ function stop(): void {
       composeDock: {
         async start() {
           start();
+        },
+        async getThemeState() {
+          return themeState();
+        },
+        async setThemeEnabled(enabled: boolean) {
+          return setThemeEnabled(enabled);
         },
       },
     };

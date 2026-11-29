@@ -8,6 +8,7 @@ export const PREF = {
   threadsCollapsed: "extensions.wm-dock.threadsCollapsed",
   sidebarWidth: "extensions.wm-dock.sidebarWidth",
   splitRatio: "extensions.wm-dock.splitRatio",
+  themeEnabled: "extensions.wm-dock.theme",
   startPageEnabled: "mailnews.start_page.enabled",
   startPageUrl: "mailnews.start_page.url",
 } as const;

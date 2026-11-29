@@ -2,7 +2,7 @@
 //
 //   node scripts/build.mjs             release build into dist/
 //   node scripts/build.mjs --dev       development build (includes dev scenarios)
-//   node scripts/build.mjs --package   release build + artifacts/*.xpi + source zip
+//   node scripts/build.mjs --package   release build + artifacts/*.xpi + source zip + theme zip
 //   (combine with --dev for a development package, used for screenshots)
 //
 // The experiment script must be a single classic script, so the TypeScript
@@ -43,6 +43,7 @@ const common = {
 };
 
 await build({ ...common, entryPoints: [join(root, "src", "background.ts")], outfile: join(dist, "background.js") });
+await build({ ...common, entryPoints: [join(root, "src", "options.ts")], outfile: join(dist, "options", "options.js") });
 await build({
   ...common,
   entryPoints: [join(root, "src", "experiment", "index.ts")],
@@ -72,11 +73,17 @@ if (pack) {
 
   // Source archive for the add-on review (bundled code requires sources + build steps)
   const source = {};
-  for (const item of ["src", "static", "scripts"]) collect(join(root, item), root, source);
+  for (const item of ["src", "static", "scripts", "theme"]) collect(join(root, item), root, source);
   for (const file of ["package.json", "package-lock.json", "tsconfig.json", "README.md"]) {
     if (existsSync(join(root, file))) source[file] = readFileSync(join(root, file));
   }
   writeFileSync(join(artifacts, `${name}-source.zip`), zipSync(source, zipOptions));
 
-  console.log(`Packaged artifacts/${name}.xpi and artifacts/${name}-source.zip`);
+  // Standalone theme (userChrome.css / userContent.css + installer) for use without the add-on
+  const theme = collect(join(root, "theme"), join(root, "theme"));
+  if (existsSync(join(root, "..", "LICENSE"))) theme.LICENSE = readFileSync(join(root, "..", "LICENSE"));
+  const themeName = `windows-mail-look-theme-${manifest.version}`;
+  if (!dev) writeFileSync(join(artifacts, `${themeName}.zip`), zipSync(theme, zipOptions));
+
+  console.log(`Packaged artifacts/${name}.xpi, artifacts/${name}-source.zip${dev ? "" : ` and artifacts/${themeName}.zip`}`);
 }

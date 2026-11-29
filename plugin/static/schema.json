@@ -7,6 +7,20 @@
         "type": "function",
         "async": true,
         "parameters": []
+      },
+      {
+        "name": "getThemeState",
+        "type": "function",
+        "description": "Returns 'addon', 'userChrome' or 'off'.",
+        "async": true,
+        "parameters": []
+      },
+      {
+        "name": "setThemeEnabled",
+        "type": "function",
+        "description": "Turns the bundled theme on or off and returns the new state.",
+        "async": true,
+        "parameters": [{ "name": "enabled", "type": "boolean" }]
       }
     ]
   }

@@ -1,6 +1,6 @@
 # Windows Mail Look - install / repair the theme.
 # Usage:  powershell -ExecutionPolicy Bypass -File install.ps1 [-ProfilePath <Thunderbird profile folder>]
-# Without -ProfilePath a portable Thunderbird is looked up (..\Data\profile or ..\..\Data\profile).
+# Without -ProfilePath a portable Thunderbird is looked up (..\Data\profile up to ..\..\..\Data\profile).
 # Thunderbird must be closed.
 param([string]$ProfilePath)
 $ErrorActionPreference = 'Stop'
@@ -8,7 +8,7 @@ $src = $PSScriptRoot
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
 if (-not $ProfilePath) {
-    foreach ($rel in '..\Data\profile', '..\..\Data\profile') {
+    foreach ($rel in '..\Data\profile', '..\..\Data\profile', '..\..\..\Data\profile') {
         $cand = Join-Path $src $rel
         if (Test-Path (Join-Path $cand 'prefs.js')) { $ProfilePath = $cand; break }
     }
