@@ -9,6 +9,7 @@
 "use strict";
 
 var { ExtensionCommon } = ChromeUtils.importESModule("resource://gre/modules/ExtensionCommon.sys.mjs");
+var { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
 const COMPOSE_URL = "chrome://messenger/content/messengercompose/messengercompose.xhtml";
 const HTML_NS = "http://www.w3.org/1999/xhtml";
 
@@ -414,7 +415,124 @@ function onComposeLoaded(win) {
   log("Verfassen eingebettet");
 }
 
-// Neues Verfassen-Fenster abfangen, bevor es angezeigt wird. true = übernommen.
+// Verfassen im Lesebereich starten (args wie window.arguments). true = übernommen.
+function canEmbed() {
+  if (embed) return null; // schon ein Entwurf im Lesebereich -> normales Fenster
+  const about3 = currentAbout3();
+  if (!about3) return null; // kein Mail-Tab aktiv -> normales Fenster
+  const pane = about3.document.getElementById("messagePane");
+  // Lesebereich muss sichtbar sein (nicht z. B. die Kontoseite oder zugeklappt)
+  return pane && pane.getBoundingClientRect().width > 100 ? about3 : null;
+}
+
+function startEmbed(args) {
+  const about3 = canEmbed();
+  if (!about3) return false;
+  const pane = about3.document.getElementById("messagePane");
+  const frame = about3.document.createElementNS(HTML_NS, "iframe");
+  frame.id = "wmComposeFrame";
+  embed = { about3, frame, args, win: null };
+  pane.setAttribute("wm-composing", "true");
+  pane.append(frame);
+  frame.addEventListener("load", () => {
+    if (embed && embed.frame == frame && frame.contentWindow) onComposeLoaded(frame.contentWindow);
+  }, true);
+  frame.setAttribute("src", COMPOSE_URL);
+  return true;
+}
+
+// 1. Weg (bevorzugt): den Aufruf "Verfassen öffnen" selbst abfangen, dann
+//    entsteht gar kein Fenster. Für die Fälle, in denen Thunderbird nur
+//    Parameter zusammenstellt (neu, antworten, als Anhang weiterleiten).
+const SIMPLE_TYPES = new Set([
+  Ci.nsIMsgCompType.New,
+  Ci.nsIMsgCompType.Reply,
+  Ci.nsIMsgCompType.ReplyAll,
+  Ci.nsIMsgCompType.ReplyToSender,
+  Ci.nsIMsgCompType.ReplyToGroup,
+  Ci.nsIMsgCompType.ReplyToSenderAndGroup,
+  Ci.nsIMsgCompType.ReplyToList,
+  Ci.nsIMsgCompType.ForwardAsAttachment,
+]);
+let realCompose = null;
+
+function composeWindowDirect(url, hdr, uri, type, format, identity, from, msgWindow, selection, autodetect) {
+  log("OpenComposeWindow abgefangen, Typ", type, "uri", uri);
+  try {
+    const plain = SIMPLE_TYPES.has(type) &&
+      !(type == Ci.nsIMsgCompType.New && uri) && // neu an Newsgroup
+      !(selection && !selection.isCollapsed); // Antwort nur mit markiertem Text
+    if (plain && canEmbed()) {
+      const params = Cc["@mozilla.org/messengercompose/composeparams;1"].createInstance(Ci.nsIMsgComposeParams);
+      params.type = type;
+      params.format = format;
+      if (identity) params.identity = identity;
+      if (uri) params.originalMsgURI = uri;
+      if (hdr) params.origMsgHdr = hdr;
+      if ("autodetectCharset" in params) params.autodetectCharset = !!autodetect;
+      const fields = Cc["@mozilla.org/messengercompose/composefields;1"].createInstance(Ci.nsIMsgCompFields);
+      if (from) fields.from = from;
+      params.composeFields = fields;
+      if (startEmbed([params])) {
+        log("Verfassen direkt eingebettet, Typ", type);
+        return;
+      }
+    }
+  } catch (e) {
+    log("composeWindowDirect", e);
+  }
+  return realCompose.OpenComposeWindow(url, hdr, uri, type, format, identity, from, msgWindow, selection, autodetect);
+}
+
+function composeWithParamsDirect(chrome, params) {
+  try {
+    if (startEmbed([params])) {
+      log("Verfassen direkt eingebettet (Parameter)");
+      return;
+    }
+  } catch (e) {
+    log("composeWithParamsDirect", e);
+  }
+  return realCompose.OpenComposeWindowWithParams(chrome, params);
+}
+
+function patchComposeService() {
+  const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
+  realCompose = MailServices.compose;
+  // Hüllobjekt: alles wird an den echten Dienst weitergereicht, nur die
+  // beiden Öffnen-Aufrufe gehen über uns. (Ein Proxy geht hier nicht, die
+  // XPCOM-Methoden sind nicht konfigurierbar.)
+  const wrapper = {};
+  for (const key in realCompose) {
+    if (key == "OpenComposeWindow" || key == "OpenComposeWindowWithParams") continue;
+    let v;
+    try { v = realCompose[key]; } catch (e) { continue; }
+    if (typeof v == "function") {
+      wrapper[key] = v.bind(realCompose);
+    } else {
+      Object.defineProperty(wrapper, key, {
+        get: () => realCompose[key],
+        set: x => { realCompose[key] = x; },
+        enumerable: true,
+      });
+    }
+  }
+  wrapper.OpenComposeWindow = composeWindowDirect;
+  wrapper.OpenComposeWindowWithParams = composeWithParamsDirect;
+  if (!wrapper.QueryInterface) wrapper.QueryInterface = realCompose.QueryInterface.bind(realCompose);
+  Object.defineProperty(MailServices, "compose", { value: wrapper, configurable: true, writable: true });
+}
+
+function unpatchComposeService() {
+  if (!realCompose) return;
+  const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
+  Object.defineProperty(MailServices, "compose", { value: realCompose, configurable: true, writable: true });
+  realCompose = null;
+}
+
+// 2. Weg (Rest, z. B. Entwurf bearbeiten, inline weiterleiten, mailto von
+//    außen): Thunderbird öffnet ein Fenster -> so früh wie möglich schließen
+//    und dessen Parameter im Lesebereich verwenden.
 function tryIntercept(win) {
   try {
     if (win.__wmChecked) return false;
@@ -424,29 +542,12 @@ function tryIntercept(win) {
       (win.arguments && win.arguments[0] instanceof Ci.nsIMsgComposeParams);
     if (!isCompose || !win.arguments) return false;
     win.__wmChecked = true;
-    // Parameter so übernehmen, wie Thunderbird sie dem Fenster gibt
-    // (nsIMsgComposeParams aus der Oberfläche, oder Text + Kommandozeile).
+    if (!canEmbed()) return false;
     const args = Array.from(win.arguments);
-    log("Verfassen-Fenster erkannt, args:", args.length);
-    if (embed) return false; // schon ein Entwurf im Lesebereich -> normales Fenster
-    const about3 = currentAbout3();
-    if (!about3) return false; // kein Mail-Tab offen -> normales Fenster
-    const pane = about3.document.getElementById("messagePane");
-    if (!pane) return false;
-
     try { win.stop(); } catch (e) {}
     win.close();
-
-    const frame = about3.document.createElementNS(HTML_NS, "iframe");
-    frame.id = "wmComposeFrame";
-    embed = { about3, frame, args, win: null };
-    pane.setAttribute("wm-composing", "true");
-    pane.append(frame);
-    frame.addEventListener("load", () => {
-      if (embed && embed.frame == frame && frame.contentWindow) onComposeLoaded(frame.contentWindow);
-    }, true);
-    frame.setAttribute("src", COMPOSE_URL);
-    log("Verfassen abgefangen");
+    startEmbed(args);
+    log("Verfassen-Fenster abgefangen");
     return true;
   } catch (e) {
     log("tryIntercept", e);
@@ -470,6 +571,19 @@ const globalObserver = {
 
     // Dem eingebetteten Verfassen die Parameter mitgeben (wie bei window.arguments).
     if (topic == "chrome-document-global-created") {
+      // Früheste Stelle: das Verfassen-Fenster legt gerade sein Dokument an,
+      // es laufen noch keine Skripte und es ist noch nicht sichtbar.
+      try {
+        if (!subject.frameElement && subject.document && subject.document.documentURI == COMPOSE_URL) {
+          let shown = "?";
+          try { shown = subject.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).visibility; } catch (e) {}
+          log("Verfassen-Dokument angelegt, Fenster sichtbar:", shown);
+          tryIntercept(subject);
+          return;
+        }
+      } catch (e) {
+        log("frueh abfangen", e);
+      }
       try {
         if (embed && subject.frameElement && subject.frameElement == embed.frame) {
           Object.defineProperty(subject, "arguments", {
@@ -509,6 +623,7 @@ this.composeDock = class extends ExtensionCommon.ExtensionAPI {
       try { Services.obs.removeObserver(globalObserver, t); } catch (e) {}
     }
     try { Services.ww.unregisterNotification(wwObserver); } catch (e) {}
+    try { unpatchComposeService(); } catch (e) {}
     if (paneTimer) paneTimer.cancel();
     if (barTimer) barTimer.cancel();
     barTimer = null;
@@ -541,6 +656,7 @@ this.composeDock = class extends ExtensionCommon.ExtensionAPI {
           }
           for (const t of TOPICS) Services.obs.addObserver(globalObserver, t);
           Services.ww.registerNotification(wwObserver);
+          try { patchComposeService(); } catch (e) { log("patchComposeService", e); }
           // Lesebereich jedes Mail-Tabs: Startseite, wenn leer (auch für später geöffnete Tabs).
           patchAllPanes();
           paneTimer = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
