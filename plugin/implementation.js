@@ -78,18 +78,35 @@ const DOCK_CSS = `
 }
 .wm-pane-toggle:hover { background-color: rgba(127, 127, 127, 0.2); }
 /* Ordnerleiste eingeklappt: schmale Leiste nur mit Symbolen */
-body[wm-folders-collapsed] { --folderPaneSplitter-width: 56px !important; }
-body[wm-folders-collapsed] #folderPane { min-inline-size: 56px !important; }
-body[wm-folders-collapsed] #folderPaneSplitter { display: none !important; }
-body[wm-folders-collapsed] #folderPaneHeaderBar { flex-direction: column !important; align-items: center !important; padding-inline: 0 !important; }
-body[wm-folders-collapsed] #folderPaneHeaderBar > :not(.wm-pane-toggle, #folderPaneWriteMessage) { display: none !important; }
-body[wm-folders-collapsed] #wmToggleFolders { order: -2 !important; }
-body[wm-folders-collapsed] #wmToggleThreads { order: -1 !important; }
-body[wm-folders-collapsed] #folderPaneWriteMessage { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; }
-body[wm-folders-collapsed] #folderTree :is(.name, .unread-count, .total-count, .folder-size, .twisty, .mode-container) { display: none !important; }
-body[wm-folders-collapsed] #folderTree li > .container { justify-content: center !important; padding-inline: 0 !important; }
-body[wm-folders-collapsed] #folderTree ul { --depth: 0 !important; --indent: 0px !important; }
-/* Mail-Liste ausgeblendet (senkrechtes Layout): Lesebereich bekommt den Platz */
+body[wm-sidebar-collapsed] { --folderPaneSplitter-width: 56px !important; }
+body[wm-sidebar-collapsed] #folderPane { min-inline-size: 56px !important; }
+body[wm-sidebar-collapsed] #folderPaneSplitter { display: none !important; }
+body[wm-sidebar-collapsed] #folderPaneHeaderBar { flex-direction: column !important; align-items: center !important; padding-inline: 0 !important; }
+body[wm-sidebar-collapsed] #folderPaneHeaderBar > :not(.wm-pane-toggle, #folderPaneWriteMessage) { display: none !important; }
+body[wm-sidebar-collapsed] #wmToggleFolders { order: -2 !important; }
+body[wm-sidebar-collapsed] #wmToggleThreads { order: -1 !important; }
+body[wm-sidebar-collapsed] #folderPaneWriteMessage { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; }
+body[wm-sidebar-collapsed] #folderTree :is(.name, .unread-count, .total-count, .folder-size, .twisty, .mode-container) { display: none !important; }
+body[wm-sidebar-collapsed] #folderTree li > .container { justify-content: center !important; padding-inline: 0 !important; margin-inline: 0 !important; }
+body[wm-sidebar-collapsed] #folderTree .icon { margin-inline: 0 !important; }
+body[wm-sidebar-collapsed] #folderTree ul { --depth: 0 !important; --indent: 0px !important; }
+/* Kalender: Leiste eingeklappt (gleicher Zustand wie die Ordnerleiste) */
+:root[wm-sidebar-collapsed] #calSidebar { width: 56px !important; min-width: 56px !important; max-width: 56px !important; }
+:root[wm-sidebar-collapsed] #calsidebar_splitter { display: none !important; }
+:root[wm-sidebar-collapsed] #calSidebar > :not(#wmToggleCalSidebar, #primaryButtonSidePanel) { display: none !important; }
+:root[wm-sidebar-collapsed] #primaryButtonSidePanel { flex-direction: column !important; align-items: center !important; padding-inline: 0 !important; }
+:root[wm-sidebar-collapsed] #primaryButtonSidePanel button { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; margin-inline: 0 !important; }
+#wmToggleCalSidebar { align-self: flex-start; margin: 6px 10px 0; }
+:root[wm-sidebar-collapsed] #wmToggleCalSidebar { align-self: center; margin-inline: 0; }
+/* Adressbuch: Leiste eingeklappt */
+body[wm-sidebar-collapsed] { --booksSplitter-width: 56px !important; --ab-pane-min-width: 56px !important; }
+body[wm-sidebar-collapsed] #booksSplitter { display: none !important; }
+body[wm-sidebar-collapsed] #booksPaneHeaderBar { flex-direction: column !important; align-items: center !important; padding-inline: 0 !important; }
+body[wm-sidebar-collapsed] #booksPaneHeaderBar > :not(.wm-pane-toggle, #booksPaneCreateContact) { display: none !important; }
+body[wm-sidebar-collapsed] #booksPaneCreateContact { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; }
+body[wm-sidebar-collapsed] #books :is(.bookRow-name, .listRow-name, .bookRow-menu, .listRow-menu, .twisty) { display: none !important; }
+body[wm-sidebar-collapsed] #books :is(.bookRow-container, .listRow-container) { justify-content: center !important; padding-inline: 0 !important; margin-inline: 0 !important; }
+body[wm-sidebar-collapsed] :is(.books-pane-bottom, #cardCount) { display: none !important; }/* Mail-Liste ausgeblendet (senkrechtes Layout): Lesebereich bekommt den Platz */
 body.layout-vertical:not(.account-central)[wm-threads-collapsed] :is(#threadPane, #messagePaneSplitter) { display: none !important; }
 body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
   grid-template-columns: minmax(auto, var(--folderPaneSplitter-width)) min-content 0 0 minmax(auto, 1fr) !important;
@@ -440,21 +457,45 @@ function updateComposeOverflow(win) {
     log("updateComposeOverflow", e);
   }
 }
-// ---------- Ordnerleiste / Mail-Liste ein- und ausklappen ----------
-const PREF_FOLDERS = "extensions.wm-dock.foldersCollapsed";
+// ---------- Linke Leiste (Ordner / Kalender / Adressbücher) und Mail-Liste ein- und ausklappen ----------
+// Die linke Leiste hat in allen Bereichen denselben Zustand.
+const PREF_SIDEBAR = "extensions.wm-dock.foldersCollapsed";
 const PREF_THREADS = "extensions.wm-dock.threadsCollapsed";
 const PREF_SPLIT = "extensions.wm-dock.splitRatio";
 
+function sidebarCollapsed() {
+  return Services.prefs.getBoolPref(PREF_SIDEBAR, false);
+}
+
+function makeToggle(doc, id, glyph, onClick) {
+  const b = doc.createElementNS(HTML_NS, "button");
+  b.id = id;
+  b.className = "wm-pane-toggle";
+  b.textContent = glyph;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function toggleSidebar() {
+  Services.prefs.setBoolPref(PREF_SIDEBAR, !sidebarCollapsed());
+  applyAllSidebars();
+}
+
+function sidebarTitle() {
+  return sidebarCollapsed() ? "Leiste aufklappen" : "Leiste einklappen";
+}
+
+// Mail-Tab
 function applyPaneState(about3) {
   try {
     const doc = about3.document;
-    const folders = Services.prefs.getBoolPref(PREF_FOLDERS, false);
+    if (!doc.body) return; // Seite lädt noch
     const threads = Services.prefs.getBoolPref(PREF_THREADS, false);
-    doc.body.toggleAttribute("wm-folders-collapsed", folders);
+    doc.body.toggleAttribute("wm-sidebar-collapsed", sidebarCollapsed());
     doc.body.toggleAttribute("wm-threads-collapsed", threads);
     const f = doc.getElementById("wmToggleFolders");
     const t = doc.getElementById("wmToggleThreads");
-    if (f) f.title = folders ? "Ordnerleiste aufklappen" : "Ordnerleiste einklappen";
+    if (f) f.title = sidebarTitle();
     if (t) t.title = threads ? "Mail-Liste einblenden" : "Mail-Liste ausblenden";
   } catch (e) {
     log("applyPaneState", e);
@@ -465,20 +506,71 @@ function addPaneToggles(about3) {
   const doc = about3.document;
   const header = doc.getElementById("folderPaneHeaderBar");
   if (!header || doc.getElementById("wmToggleFolders")) return;
-  const make = (id, glyph, pref, order) => {
-    const b = doc.createElementNS(HTML_NS, "button");
-    b.id = id;
-    b.className = "wm-pane-toggle";
-    b.textContent = glyph;
-    b.style.order = order; // Kopfzeile ist "row-reverse": höchste Zahl = ganz links
-    b.addEventListener("click", () => {
-      Services.prefs.setBoolPref(pref, !Services.prefs.getBoolPref(pref, false));
-      applyPaneState(about3);
-    });
-    return b;
-  };
-  header.append(make("wmToggleThreads", "", PREF_THREADS, 10), make("wmToggleFolders", "", PREF_FOLDERS, 11));
+  const threads = makeToggle(doc, "wmToggleThreads", "\uE8FD", () => {
+    Services.prefs.setBoolPref(PREF_THREADS, !Services.prefs.getBoolPref(PREF_THREADS, false));
+    applyPaneState(about3);
+  });
+  const folders = makeToggle(doc, "wmToggleFolders", "\uE700", toggleSidebar);
+  threads.style.order = 10; // Kopfzeile ist "row-reverse": höchste Zahl = ganz links
+  folders.style.order = 11;
+  header.append(threads, folders);
   applyPaneState(about3);
+}
+
+// Kalender (im Hauptfenster)
+function applyCalendarState(main) {
+  try {
+    const doc = main.document;
+    const side = doc.getElementById("calSidebar");
+    if (!side) return;
+    addDockStyles(main);
+    let btn = doc.getElementById("wmToggleCalSidebar");
+    if (!btn) {
+      btn = makeToggle(doc, "wmToggleCalSidebar", "\uE700", toggleSidebar);
+      side.prepend(btn);
+    }
+    btn.title = sidebarTitle();
+    doc.documentElement.toggleAttribute("wm-sidebar-collapsed", sidebarCollapsed());
+  } catch (e) {
+    log("applyCalendarState", e);
+  }
+}
+
+// Adressbuch-Tab(s)
+function applyAddressBookState(abWin) {
+  try {
+    const doc = abWin.document;
+    const header = doc.getElementById("booksPaneHeaderBar");
+    if (!header || doc.readyState != "complete") return;
+    addDockStyles(abWin);
+    let btn = doc.getElementById("wmToggleBooks");
+    if (!btn) {
+      btn = makeToggle(doc, "wmToggleBooks", "\uE700", toggleSidebar);
+      header.prepend(btn);
+    }
+    btn.title = sidebarTitle();
+    doc.body.toggleAttribute("wm-sidebar-collapsed", sidebarCollapsed());
+  } catch (e) {
+    log("applyAddressBookState", e);
+  }
+}
+
+function applyAllSidebars() {
+  const main = mainWindow();
+  if (!main) return;
+  applyCalendarState(main);
+  const tabmail = main.document.getElementById("tabmail");
+  if (!tabmail) return;
+  for (const tab of tabmail.tabInfo) {
+    try {
+      if (tab.mode && tab.mode.name == "mail3PaneTab" && tab.chromeBrowser && tab.chromeBrowser.contentWindow) {
+        applyPaneState(tab.chromeBrowser.contentWindow);
+      } else if (tab.mode && tab.mode.name == "addressBookTab" && tab.browser && tab.browser.contentWindow) {
+        applyAddressBookState(tab.browser.contentWindow);
+      }
+    } catch (e) {}
+  }
+  lastBar = ""; // Leiste unten neu berechnen
 }
 
 // ---------- Ziehgriff der Split-Ansicht ----------
@@ -570,6 +662,7 @@ function patchAllPanes() {
   const main = mainWindow();
   const tabmail = main && main.document.getElementById("tabmail");
   if (!tabmail) return;
+  applyAllSidebars();
   for (const tab of tabmail.tabInfo) {
     const w = tab.chromeBrowser && tab.chromeBrowser.contentWindow;
     if (tab.mode && tab.mode.name == "mail3PaneTab" && w && w.document.readyState == "complete") {

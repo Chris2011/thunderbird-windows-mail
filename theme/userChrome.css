@@ -192,6 +192,11 @@ unified-toolbar,
   min-width: var(--wm-pane-width) !important;
 }
 
+/* Plugin (optional): eingeklappte Ordnerleiste -> Symbole mittig */
+body[wm-sidebar-collapsed] #folderTree li > .container {
+  padding-inline: 0 !important;
+}
+
 /* Kalender: Platz unten für die Leiste */
 #calSidebar {
   padding-bottom: var(--wm-bar-height) !important;
