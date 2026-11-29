@@ -62,6 +62,11 @@ const DOCK_CSS = `
   border-bottom-color: currentColor; font-weight: 600;
 }
 #wmCloseMessage { list-style-image: var(--icon-close); }
+#spacesToolbar [wm-overflow] { display: none !important; }
+#wmSpacesMore { display: none; }
+#spacesToolbar[wm-dynamic] #settingsButton { display: none !important; }
+#spacesToolbar[wm-dynamic] #wmSpacesMore { display: inline-flex; }
+#wmSpacesMore > img { content: var(--icon-kebab); }
 #wmDiscard { margin-inline-start: 8px; }
 `;
 const DOCK_CSS_URI = "data:text/css;charset=utf-8," + encodeURIComponent(DOCK_CSS);
@@ -149,6 +154,127 @@ function updateSiteBar(about3) {
   }
 }
 
+// ---------- Leiste Mail/Kalender/... unten (nur mit dem Theme) ----------
+// Das Theme legt die Leiste waagerecht unten links ab, Breite = --wm-pane-width.
+// Hier folgt die Breite der linken Leiste des aktiven Tabs (Ordner, Kalender,
+// Adressbücher). Passt nicht alles hinein, wandern Knöpfe in ein "⋯"-Menü.
+const OVERFLOW_ORDER = ["chatButton", "tasksButton", "addressBookButton", "calendarButton"];
+const MIN_BAR = 96;
+let barTimer = null;
+let lastBar = "";
+const buttonWidths = new Map();
+
+function leftPaneWidth(main) {
+  const tabmail = main.document.getElementById("tabmail");
+  const tab = tabmail && tabmail.currentTabInfo;
+  if (!tab || !tab.mode) return null;
+  let el = null;
+  try {
+    switch (tab.mode.name) {
+      case "mail3PaneTab":
+        el = tabmail.currentAbout3Pane && tabmail.currentAbout3Pane.document.getElementById("folderPane");
+        break;
+      case "calendar":
+      case "tasks":
+        el = main.document.getElementById("calSidebar");
+        break;
+      case "addressBookTab":
+        el = tab.browser && tab.browser.contentDocument && tab.browser.contentDocument.getElementById("booksPane");
+        break;
+      case "chat":
+        el = main.document.getElementById("listPaneBox");
+        break;
+    }
+  } catch (e) {}
+  if (!el) return null;
+  const w = el.getBoundingClientRect().width;
+  return w > 0 ? w : 0;
+}
+
+function ensureMoreButton(main, bar) {
+  const doc = main.document;
+  let more = doc.getElementById("wmSpacesMore");
+  if (more) return more;
+  const top = bar.querySelector(".spaces-toolbar-top-container");
+  if (!top) return null;
+  more = doc.createElementNS(HTML_NS, "button");
+  more.id = "wmSpacesMore";
+  more.className = "spaces-toolbar-button";
+  more.title = "Mehr";
+  more.append(doc.createElementNS(HTML_NS, "img"));
+  const popup = doc.createXULElement("menupopup");
+  popup.id = "wmSpacesMorePopup";
+  (doc.getElementById("mainPopupSet") || doc.documentElement).append(popup);
+  more.addEventListener("click", () => {
+    popup.replaceChildren();
+    const addItem = btn => {
+      const item = doc.createXULElement("menuitem");
+      item.setAttribute("label", btn.title || btn.getAttribute("aria-label") || btn.id);
+      item.addEventListener("command", () => btn.click());
+      popup.append(item);
+    };
+    // Erst was nicht mehr in die Leiste passt, dann Einstellungen
+    const hidden = [...bar.querySelectorAll(".spaces-toolbar-button[wm-overflow]")];
+    hidden.forEach(addItem);
+    const settings = doc.getElementById("settingsButton");
+    if (settings) {
+      if (hidden.length) popup.append(doc.createXULElement("menuseparator"));
+      addItem(settings);
+    }
+    popup.openPopup(more, "before_start");
+  });
+  top.append(more);
+  return more;
+}
+
+function updateSpacesBar() {
+  try {
+    const main = mainWindow();
+    if (!main) return;
+    const doc = main.document;
+    const bar = doc.getElementById("spacesToolbar");
+    if (!bar || bar.hidden) return;
+    addDockStyles(main);
+    const root = doc.documentElement;
+    // Nur wenn das Theme die Leiste unten waagerecht anzeigt
+    if (main.getComputedStyle(bar).flexDirection != "row") {
+      if (root.style.getPropertyValue("--wm-pane-width")) root.style.removeProperty("--wm-pane-width");
+      for (const b of bar.querySelectorAll("[wm-overflow]")) b.removeAttribute("wm-overflow");
+      bar.removeAttribute("wm-has-overflow");
+      bar.removeAttribute("wm-dynamic");
+      return;
+    }
+    const pane = leftPaneWidth(main);
+    if (pane === null) return; // anderer Tab: letzte Breite behalten
+    const width = Math.max(MIN_BAR, Math.round(pane));
+    bar.setAttribute("wm-dynamic", "true");
+    ensureMoreButton(main, bar);
+    const buttons = [...bar.querySelectorAll(".spaces-toolbar-button")].filter(b => !["wmSpacesMore", "collapseButton", "settingsButton"].includes(b.id) && !b.hidden);
+    for (const b of buttons) {
+      if (!b.hasAttribute("wm-overflow") && b.offsetWidth) buttonWidths.set(b.id, b.offsetWidth + 2);
+    }
+    const key = width + ":" + buttons.length;
+    if (key == lastBar) return;
+    lastBar = key;
+    root.style.setProperty("--wm-pane-width", width + "px");
+    // Was passt hinein? Innenabstand der Leiste 16px, Kebab-Menü ca. 40px
+    const need = b => buttonWidths.get(b.id) || 40;
+    let total = 16 + 40 + buttons.reduce((s, b) => s + need(b), 0);
+    const hide = new Set();
+    if (total > width) {
+      for (const id of OVERFLOW_ORDER) {
+        if (total <= width) break;
+        const b = buttons.find(x => x.id == id);
+        if (b) { hide.add(b); total -= need(b); }
+      }
+    }
+    for (const b of buttons) b.toggleAttribute("wm-overflow", hide.has(b));
+    bar.toggleAttribute("wm-has-overflow", hide.size > 0);
+  } catch (e) {
+    log("updateSpacesBar", e);
+  }
+}
+
 // ---------- "Schließen" in der Kopfzeile einer geöffneten Mail ----------
 // Hebt die Auswahl auf -> Lesebereich leer -> Startseite (heise).
 function closeMessage(about3) {
@@ -182,6 +308,7 @@ function patchPane(about3) {
   const pane = about3.document.getElementById("messagePane");
   if (!pane || patchedPanes.has(pane) || typeof pane.displayMessage != "function") return;
   patchedPanes.add(pane);
+  about3.document.documentElement.setAttribute("wm-dynamic-bar", "true"); // Theme: Ordnerleiste darf schmaler werden
   addDockStyles(about3);
   addSiteBar(about3, pane);
   for (const name of ["displayMessage", "displayMessages", "clearAll", "displayWebPage", "clearWebPage"]) {
@@ -383,6 +510,19 @@ this.composeDock = class extends ExtensionCommon.ExtensionAPI {
     }
     try { Services.ww.unregisterNotification(wwObserver); } catch (e) {}
     if (paneTimer) paneTimer.cancel();
+    if (barTimer) barTimer.cancel();
+    barTimer = null;
+    try {
+      const doc = mainWindow()?.document;
+      if (doc) {
+        doc.documentElement.style.removeProperty("--wm-pane-width");
+        for (const b of doc.querySelectorAll("[wm-overflow]")) b.removeAttribute("wm-overflow");
+        doc.getElementById("spacesToolbar")?.removeAttribute("wm-has-overflow");
+        doc.getElementById("spacesToolbar")?.removeAttribute("wm-dynamic");
+        doc.getElementById("wmSpacesMore")?.remove();
+        doc.getElementById("wmSpacesMorePopup")?.remove();
+      }
+    } catch (e) {}
     paneTimer = null;
     removeEmbed();
   }
@@ -405,6 +545,8 @@ this.composeDock = class extends ExtensionCommon.ExtensionAPI {
           patchAllPanes();
           paneTimer = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
           paneTimer.initWithCallback({ notify: patchAllPanes }, 1000, Ci.nsITimer.TYPE_REPEATING_SLACK);
+          barTimer = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
+          barTimer.initWithCallback({ notify: updateSpacesBar }, 250, Ci.nsITimer.TYPE_REPEATING_SLACK);
           log("gestartet");
         },
       },

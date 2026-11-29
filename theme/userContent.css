@@ -67,6 +67,11 @@
     background-color: var(--wm-nav-hover) !important;
   }
 
+  /* Platz unten für die Leiste Mail/Kalender/... (Theme) */
+  #booksPane {
+    padding-bottom: 52px !important;
+  }
+
   #booksPaneCreateContact {
     font-weight: 600 !important;
   }

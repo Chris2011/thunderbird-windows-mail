@@ -6,7 +6,7 @@ Zwei unabhängige Teile – einzeln oder zusammen nutzbar:
 | Teil | Was es macht |
 |---|---|
 | **[Theme](theme/)** (`userChrome.css` + `userContent.css`) | Optik: blaue Navigationsleiste, flache Listen, Linien-Eingabefelder, größere Schrift, Mail/Kalender/Kontakte/Aufgaben/Einstellungen als Leiste unten links, Kalender und Adressbuch im gleichen Stil, Light + Dark (folgt Windows). |
-| **[Plugin](plugin/)** „Windows Mail Dock“ | Verhalten: Neue Mail / Antworten / Weiterleiten öffnet direkt im Lesebereich statt in einem eigenen Fenster (mit „Verwerfen“), „Schließen“-Knopf für geöffnete Mails, heise-Startseite mit Umschaltleiste (heise online, Developer, Security, Make), wenn keine Mail gewählt ist. |
+| **[Plugin](plugin/)** „Windows Mail Dock“ | Verhalten: Neue Mail / Antworten / Weiterleiten öffnet direkt im Lesebereich statt in einem eigenen Fenster (mit „Verwerfen“), „Schließen“-Knopf für geöffnete Mails, heise-Startseite mit Umschaltleiste (heise online, Developer, Security, Make), wenn keine Mail gewählt ist. Mit dem Theme: die Leiste unten ist immer so breit wie die linke Leiste des aktiven Tabs (Ordner, Kalender, Adressbücher), Einstellungen und alles, was nicht mehr hineinpasst, liegen im Kebab-Menü (⋮). |
 
 Getestet mit Thunderbird 153 (ESR) unter Windows 11.
 

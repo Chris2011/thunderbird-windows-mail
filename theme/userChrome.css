@@ -183,7 +183,17 @@ unified-toolbar,
 
 /* Ordnerleiste: frei ziehbar, aber nicht schmaler als die Leiste; unten Platz für die Leiste */
 #folderPane {
+  padding-bottom: var(--wm-bar-height) !important;
+}
+
+/* Ohne Plugin: Ordnerleiste nicht schmaler als die Leiste unten.
+   Mit Plugin passt sich die Leiste unten an (und hat ein "⋯"-Menü). */
+:root:not([wm-dynamic-bar]) #folderPane {
   min-width: var(--wm-pane-width) !important;
+}
+
+/* Kalender: Platz unten für die Leiste */
+#calSidebar {
   padding-bottom: var(--wm-bar-height) !important;
 }
 
