@@ -40,7 +40,14 @@ log("Skript geladen");
 // Nutzt die Farben des Windows-Mail-Themes (--wm-*), falls vorhanden,
 // sonst Thunderbirds eigene Farben.
 const DOCK_CSS = `
-#messagePane[wm-composing] > :not(#wmComposeFrame) { display: none !important; }
+#messagePane[wm-composing] > :not(#wmComposeFrame, #messageBrowser, #multiMessageBrowser) { display: none !important; }
+#messagePane[wm-composing]:not([wm-split]) > :is(#messageBrowser, #multiMessageBrowser) { display: none !important; }
+#messagePane[wm-composing][wm-split] { flex-direction: row !important; }
+#messagePane[wm-composing][wm-split] > #wmComposeFrame { order: 1; flex: 1 1 0; min-width: 0; width: auto; }
+#messagePane[wm-composing][wm-split] > :is(#messageBrowser, #multiMessageBrowser):not([hidden]) {
+  order: 2; flex: 1 1 0; min-width: 0; height: auto;
+  border-inline-start: 1px solid var(--wm-border, var(--splitter-color));
+}
 #wmComposeFrame { flex: 1 1 auto; width: 100%; height: 100%; border: none; }
 #wmSiteBar {
   display: flex; gap: 4px; padding: 8px 16px 0; flex: 0 0 auto;
@@ -63,12 +70,24 @@ const DOCK_CSS = `
   border-bottom-color: currentColor; font-weight: 600;
 }
 #wmCloseMessage { list-style-image: var(--icon-close); }
+#header-view-toolbar { flex-wrap: nowrap !important; }
+#header-view-toolbar > [wm-overflow], #composeToolbar2 > [wm-overflow] { display: none !important; }
+#wmComposeMore { display: none !important; }
+#composeToolbar2[wm-has-overflow] > #wmComposeMore { display: inline-flex !important; order: 100; list-style-image: var(--icon-kebab); }
+#wmComposeMore > .toolbarbutton-menu-dropmarker { display: none; }
 #spacesToolbar [wm-overflow] { display: none !important; }
 #wmSpacesMore { display: none; }
 #spacesToolbar[wm-dynamic] #settingsButton { display: none !important; }
 #spacesToolbar[wm-dynamic] #wmSpacesMore { display: inline-flex; }
 #wmSpacesMore > img { content: var(--icon-kebab); }
 #wmDiscard { margin-inline-start: 8px; }
+/* Schmaler Entwurf (z. B. Split-Ansicht): nur Symbole, Formatleiste bricht um */
+@media (max-width: 760px) {
+  #composeToolbar2 toolbarbutton:not(#button-send, #wmDiscard) .toolbarbutton-text { display: none !important; }
+  #FormatToolbar { flex-wrap: wrap !important; }
+  #composeToolbar2 :is(#button-send, #wmDiscard) { flex-shrink: 0 !important; min-width: max-content !important; }
+  #composeToolbar2 :is(#button-send, #wmDiscard) .toolbarbutton-text { overflow: visible !important; text-overflow: clip !important; }
+}
 `;
 const DOCK_CSS_URI = "data:text/css;charset=utf-8," + encodeURIComponent(DOCK_CSS);
 const styledDocs = new WeakSet();
@@ -229,6 +248,7 @@ function ensureMoreButton(main, bar) {
 }
 
 function updateSpacesBar() {
+  try { updateHeaderOverflow(currentAbout3()); } catch (e) {}
   try {
     const main = mainWindow();
     if (!main) return;
@@ -276,6 +296,119 @@ function updateSpacesBar() {
   }
 }
 
+// ---------- Kopfzeile einer Mail: kein Umbruch, Überlauf ins "Mehr"-Menü ----------
+// Reihenfolge, in der Knöpfe bei Platzmangel ins Menü wandern.
+const HEADER_OVERFLOW = [
+  "starMessageButton", "hdrJunkButton", "hdrArchiveButton", "hdrTrashButton", "hdrForwardButton",
+  "hdrFollowupButton", "hdrReplyListButton", "hdrReplyAllButton", "hdrSmartReplyButton", "hdrReplyToSenderButton",
+];
+const COMPOSE_OVERFLOW = [
+  "button-contacts", "button-encryption-options", "button-encryption", "spellingButton", "button-save", "button-attach",
+];
+
+function toolbarLabel(el) {
+  if (el.localName == "toolbaritem") {
+    const inner = [...el.querySelectorAll("toolbarbutton")].find(b => !b.hidden);
+    return inner ? toolbarLabel(inner) : el.getAttribute("label") || el.id;
+  }
+  return el.getAttribute("label") || el.getAttribute("tooltiptext") || el.id;
+}
+
+function toolbarCommand(el) {
+  const target = el.localName == "toolbaritem" ? [...el.querySelectorAll("toolbarbutton")].find(b => !b.hidden) : el;
+  if (!target) return;
+  if (typeof target.doCommand == "function") target.doCommand();
+  else target.click();
+}
+
+// Menüeinträge für ausgeblendete Knöpfe oben in ein Popup einfügen.
+function fillOverflowItems(doc, popup, bar) {
+  for (const old of popup.querySelectorAll(".wm-overflow-item")) old.remove();
+  const hidden = [...bar.querySelectorAll(":scope > [wm-overflow]")];
+  if (!hidden.length) return;
+  const first = popup.firstElementChild;
+  for (const el of hidden) {
+    const item = doc.createXULElement("menuitem");
+    item.className = "wm-overflow-item";
+    item.setAttribute("label", toolbarLabel(el));
+    item.addEventListener("command", () => toolbarCommand(el));
+    popup.insertBefore(item, first);
+  }
+  if (first) {
+    const sep = doc.createXULElement("menuseparator");
+    sep.className = "wm-overflow-item";
+    popup.insertBefore(sep, first);
+  }
+}
+
+// Knöpfe einer Leiste ausblenden, bis alles in eine Zeile passt (Reihenfolge = order).
+// Misst immer mit allen Knöpfen sichtbar (innerhalb eines Durchlaufs, ohne Flackern).
+function overflowToolbar(win, bar, avail, order, reserve) {
+  const items = [...bar.children].filter(el =>
+    !["menupopup", "toolbarspring", "toolbarspacer"].includes(el.localName) && !el.hidden &&
+    el.id != "wmComposeMore" &&
+    (el.hasAttribute("wm-overflow") || win.getComputedStyle(el).display != "none"));
+  const key = Math.round(avail) + "|" + items.map(el => el.id).join(",");
+  if (bar.__wmKey == key) return;
+  bar.__wmKey = key;
+  for (const el of items) el.removeAttribute("wm-overflow");
+  const width = new Map(items.map(el => [el, Math.ceil(el.getBoundingClientRect().width) + 4]));
+  let total = [...width.values()].reduce((s, w) => s + w, 0);
+  const hide = new Set();
+  for (const id of order) {
+    if (total + (hide.size ? reserve : 0) <= avail) break;
+    const el = items.find(x => x.id == id);
+    if (el) { hide.add(el); total -= width.get(el); }
+  }
+  for (const el of hide) el.setAttribute("wm-overflow", "true");
+  bar.toggleAttribute("wm-has-overflow", hide.size > 0);
+}
+
+// Kopfzeile einer Mail: Überlauf ins vorhandene "Mehr"-Menü (⋮)
+function updateHeaderOverflow(about3) {
+  try {
+    const pane = about3 && about3.document.getElementById("messagePane");
+    if (!pane || !pane.messageBrowser || pane.messageBrowser.hidden) return;
+    const doc = pane.messageBrowser.contentDocument;
+    const bar = doc && doc.getElementById("header-view-toolbar");
+    const row = doc && doc.getElementById("headerSenderToolbarContainer");
+    if (!bar || !row || row.clientWidth < 100) return;
+    const win = doc.defaultView;
+    addDockStyles(win);
+    const popup = doc.getElementById("otherActionsPopup");
+    if (popup && !popup.__wmHooked) {
+      popup.__wmHooked = true;
+      popup.addEventListener("popupshowing", e => { if (e.target == popup) fillOverflowItems(doc, popup, bar); });
+    }
+    overflowToolbar(win, bar, row.clientWidth - 12, HEADER_OVERFLOW, 0);
+  } catch (e) {
+    log("updateHeaderOverflow", e);
+  }
+}
+
+// Verfassen: eigenes ⋮-Menü am Ende der Leiste
+function updateComposeOverflow(win) {
+  try {
+    const doc = win.document;
+    const bar = doc.getElementById("composeToolbar2");
+    if (!bar || bar.clientWidth < 100) return;
+    let more = doc.getElementById("wmComposeMore");
+    if (!more) {
+      more = doc.createXULElement("toolbarbutton");
+      more.id = "wmComposeMore";
+      more.className = "toolbarbutton-1";
+      more.setAttribute("type", "menu");
+      more.setAttribute("tooltiptext", "Mehr");
+      const popup = doc.createXULElement("menupopup");
+      popup.addEventListener("popupshowing", e => { if (e.target == popup) fillOverflowItems(doc, popup, bar); });
+      more.append(popup);
+      bar.append(more);
+    }
+    overflowToolbar(win, bar, bar.clientWidth - 24, COMPOSE_OVERFLOW, 40);
+  } catch (e) {
+    log("updateComposeOverflow", e);
+  }
+}
 // ---------- "Schließen" in der Kopfzeile einer geöffneten Mail ----------
 // Hebt die Auswahl auf -> Lesebereich leer -> Startseite (heise).
 function closeMessage(about3) {
@@ -316,6 +449,11 @@ function patchPane(about3) {
     const orig = pane[name];
     pane[name] = function (...args) {
       const result = orig.apply(this, args);
+      // Split-Ansicht: Mail angeklickt, während ein Entwurf offen ist -> daneben zeigen
+      if (embed && embed.about3 == about3 && ["displayMessage", "displayMessages", "clearAll"].includes(name)) {
+        const shown = !pane.messageBrowser.hidden || !pane.multiMessageBrowser.hidden;
+        pane.toggleAttribute("wm-split", name != "clearAll" && shown);
+      }
       about3.setTimeout(() => {
         showStartIfEmpty(about3);
         updateSiteBar(about3);
@@ -350,6 +488,7 @@ function removeEmbed() {
     const pane = about3.document.getElementById("messagePane");
     frame.remove(); // löst ComposeUnload im eingebetteten Fenster aus
     pane.removeAttribute("wm-composing");
+    pane.removeAttribute("wm-split");
     // Gewählte Mail wieder anzeigen, sonst Startseite.
     if (about3.gDBView && about3.gDBView.numSelected > 0) {
       about3.threadTree.dispatchEvent(new about3.CustomEvent("select"));
@@ -479,6 +618,9 @@ function addDiscardButton(win) {
 function onComposeLoaded(win) {
   addDockStyles(win);
   addDiscardButton(win);
+  updateComposeOverflow(win);
+  win.setTimeout(() => updateComposeOverflow(win), 300);
+  win.addEventListener("resize", () => updateComposeOverflow(win));
   // Thunderbird schließt das Verfassen über window.close() bzw.
   // MsgComposeCloseWindow(). In einem eingebetteten Bereich wirkt
   // window.close() nicht, daher umleiten.
@@ -509,6 +651,7 @@ function startEmbed(args) {
   frame.id = "wmComposeFrame";
   embed = { about3, frame, args, win: null };
   pane.setAttribute("wm-composing", "true");
+  pane.removeAttribute("wm-split"); // neue Nachricht: zuerst nur der Entwurf
   pane.append(frame);
   frame.addEventListener("load", () => {
     if (embed && embed.frame == frame && frame.contentWindow) onComposeLoaded(frame.contentWindow);
