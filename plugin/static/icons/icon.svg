@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3A96DD"/>
+      <stop offset="1" stop-color="#0050A0"/>
+    </linearGradient>
+    <linearGradient id="flap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFA"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#002850" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <!-- app tile -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <path d="M32 4h64a28 28 0 0 1 28 28v6C90 26 46 26 4 46V32A28 28 0 0 1 32 4z" fill="#FFFFFF" opacity="0.10"/>
+  <!-- left rail with navigation dots, like the Windows Mail pane -->
+  <rect x="16" y="22" width="20" height="84" rx="10" fill="#FFFFFF" opacity="0.16"/>
+  <circle cx="26" cy="36" r="4" fill="#FFFFFF"/>
+  <circle cx="26" cy="52" r="4" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="26" cy="68" r="4" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="26" cy="94" r="3" fill="#FFFFFF" opacity="0.6"/>
+  <!-- envelope docked in the reading pane -->
+  <g filter="url(#shadow)">
+    <rect x="44" y="38" width="68" height="52" rx="8" fill="#FFFFFF"/>
+    <path d="M44 46a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v2L82 70a10 10 0 0 1-12 0L44 48z" fill="url(#flap)"/>
+    <path d="M47 47l25.5 19a6 6 0 0 0 7 0L105 47" fill="none" stroke="#0063B1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- new mail badge -->
+  <circle cx="108" cy="38" r="11" fill="#FFD335" stroke="#0050A0" stroke-width="4"/>
+</svg>

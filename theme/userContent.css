@@ -1,6 +1,6 @@
-/* Windows Mail Look - Adressbuch (about:addressbook)
-   Thunderbird lädt das Adressbuch wie eine Inhaltsseite, deshalb steht
-   das Styling hier und nicht in userChrome.css. Farben wie dort. */
+/* Windows Mail Look - address book (about:addressbook)
+   Thunderbird loads the address book like a content page, so its styling
+   lives here instead of userChrome.css. Same colours as there. */
 
 @-moz-document url-prefix("about:addressbook") {
 
@@ -47,7 +47,7 @@
     }
   }
 
-  /* Linke Leiste: Adressbücher, blau wie die Ordnerleiste */
+  /* left pane: address books, blue like the folder pane */
   #booksPane,
   #booksPaneHeaderBar,
   .books-pane-bottom {
@@ -67,7 +67,7 @@
     background-color: var(--wm-nav-hover) !important;
   }
 
-  /* Platz unten für die Leiste Mail/Kalender/... (Theme) */
+  /* room at the bottom for the bottom bar (theme) */
   #booksPane {
     padding-bottom: 52px !important;
   }
@@ -101,7 +101,7 @@
     outline: none !important;
   }
 
-  /* Kontaktliste und Details */
+  /* contact list and details */
   #cardsPane,
   #cardsPaneHeader,
   #detailsPane,
@@ -114,7 +114,7 @@
     border-color: var(--wm-border) !important;
   }
 
-  /* Flache Liste statt Kärtchen, wie bei der Mail-Liste */
+  /* flat list instead of cards, like the message list */
   #cards {
     --tree-card-block: 0px !important;
     --tree-card-inline: 0px !important;
@@ -144,7 +144,7 @@
     color: var(--wm-text-2) !important;
   }
 
-  /* Suchfeld: nur eine Linie */
+  /* search field: just a line */
   search-bar,
   #searchInput {
     border-bottom: 1px solid var(--wm-border) !important;

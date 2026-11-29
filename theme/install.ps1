@@ -1,7 +1,7 @@
-# Windows Mail Look - Theme installieren / reparieren.
-# Aufruf:  powershell -ExecutionPolicy Bypass -File install.ps1 [-ProfilePath <Thunderbird-Profilordner>]
-# Ohne -ProfilePath wird ein portables Thunderbird gesucht (..\Data\profile oder ..\..\Data\profile).
-# Thunderbird muss geschlossen sein.
+# Windows Mail Look - install / repair the theme.
+# Usage:  powershell -ExecutionPolicy Bypass -File install.ps1 [-ProfilePath <Thunderbird profile folder>]
+# Without -ProfilePath a portable Thunderbird is looked up (..\Data\profile or ..\..\Data\profile).
+# Thunderbird must be closed.
 param([string]$ProfilePath)
 $ErrorActionPreference = 'Stop'
 $src = $PSScriptRoot
@@ -14,22 +14,22 @@ if (-not $ProfilePath) {
     }
 }
 if (-not $ProfilePath -or -not (Test-Path (Join-Path $ProfilePath 'prefs.js'))) {
-    Write-Host 'Profil nicht gefunden. Bitte -ProfilePath angeben (Thunderbird: Hilfe > Informationen zur Fehlerbehebung > Profilordner).'
+    Write-Host 'Profile not found. Please pass -ProfilePath (Thunderbird: Help > Troubleshooting Information > Profile Folder).'
     exit 1
 }
 $prof = (Resolve-Path $ProfilePath).Path
 
 if (Get-Process thunderbird -ErrorAction SilentlyContinue) {
-    Write-Host 'Thunderbird laeuft noch. Bitte schliessen und erneut starten.'
+    Write-Host 'Thunderbird is still running. Please close it and run this again.'
     exit 1
 }
 
-# 1. CSS kopieren
+# 1. Copy the stylesheets
 $chrome = Join-Path $prof 'chrome'
 New-Item -ItemType Directory -Force $chrome | Out-Null
 Copy-Item (Join-Path $src 'userChrome.css'), (Join-Path $src 'userContent.css') $chrome -Force
 
-# 2. user.js: eigenen Block ersetzen, Rest behalten
+# 2. user.js: replace our block, keep everything else
 $userJs = Join-Path $prof 'user.js'
 $block = @'
 // >>> Windows Mail Look
@@ -47,13 +47,13 @@ $old = $old -replace '(?s)// >>> Windows Mail Look.*?// <<< Windows Mail Look', 
 $lines = $old -split "`r?`n" | Where-Object { $_.Trim() -ne '' -and $_ -notmatch 'windows-mail-look@local|extensions\.autoDisableScopes' }
 [IO.File]::WriteAllText($userJs, ((@($lines) + $block) -join "`r`n") + "`r`n", $utf8)
 
-# 3. Altlast: autoDisableScopes aus prefs.js entfernen (Add-ons im Profilordner erst nach Nachfrage)
+# 3. Clean-up: remove autoDisableScopes from prefs.js (sideloaded add-ons need confirmation)
 $prefsJs = Join-Path $prof 'prefs.js'
 $pt = [IO.File]::ReadAllText($prefsJs) -replace '(?m)^user_pref\("extensions\.autoDisableScopes".*\r?\n?', ''
 [IO.File]::WriteAllText($prefsJs, $pt, $utf8)
 
-# 4. Ansicht: Leiste Mail/Kalender/... und Ordner-Kopfzeile einblenden,
-#    Verfassen-Fenster rechts ueber den Lesebereich, Menueleiste dort ausblenden
+# 4. View: show the bottom bar and the folder pane header,
+#    put the compose window over the reading pane and hide its menu bar
 $xs = Join-Path $prof 'xulstore.json'
 $j = if (Test-Path $xs) { [IO.File]::ReadAllText($xs) | ConvertFrom-Json } else { [pscustomobject]@{} }
 function Set-XulValue($doc, $id, $attr, $value) {
@@ -74,4 +74,4 @@ foreach ($kv in @{ screenX = "$x"; screenY = "$y"; width = "$($wa.Right - $x)"; 
 }
 [IO.File]::WriteAllText($xs, ($j | ConvertTo-Json -Depth 10 -Compress), $utf8)
 
-Write-Host "Theme installiert in $prof. Thunderbird jetzt starten."
+Write-Host "Theme installed into $prof. Start Thunderbird now."

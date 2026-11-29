@@ -1,0 +1,120 @@
+/* Windows Mail Dock - add-on styles.
+   Uses the Windows Mail theme colours (--wm-*) when present, otherwise
+   Thunderbird's own colours, so the add-on also works without the theme. */
+
+/* ---------- Compose embedded in the reading pane ---------- */
+#messagePane[wm-composing] > :not(#wmComposeFrame, #messageBrowser, #multiMessageBrowser, #wmSplitHandle) { display: none !important; }
+#messagePane[wm-composing]:not([wm-split]) > :is(#messageBrowser, #multiMessageBrowser) { display: none !important; }
+#wmComposeFrame { flex: 1 1 auto; width: 100%; height: 100%; border: none; }
+
+/* Split view: draft on the left, selected message on the right */
+#messagePane[wm-composing][wm-split] { flex-direction: row !important; }
+#messagePane[wm-composing][wm-split] > #wmComposeFrame { order: 1; flex: 0 0 var(--wm-split-ratio, 50%); min-width: 0; width: auto; }
+#messagePane[wm-composing][wm-split] > :is(#messageBrowser, #multiMessageBrowser):not([hidden]) {
+  order: 3; flex: 1 1 0; min-width: 0; height: auto;
+  border-inline-start: 1px solid var(--wm-border, var(--splitter-color));
+}
+#wmSplitHandle { display: none; }
+#messagePane[wm-composing][wm-split] > #wmSplitHandle {
+  display: block; order: 2; flex: 0 0 6px; cursor: col-resize;
+  background-color: var(--wm-border, var(--splitter-color));
+}
+#messagePane[wm-composing][wm-split] > #wmSplitHandle:hover { background-color: var(--wm-accent-text, var(--selected-item-color)); }
+
+/* ---------- Start page switcher above the reading pane ---------- */
+#wmSiteBar {
+  display: flex; gap: 4px; padding: 8px 16px 0; flex: 0 0 auto;
+  background-color: var(--wm-bg, var(--layout-background-1));
+  border-bottom: 1px solid var(--wm-border, var(--splitter-color));
+}
+#wmSiteBar[hidden] { display: none; }
+#wmSiteBar .wm-site {
+  appearance: none; background: transparent; border: none;
+  border-bottom: 2px solid transparent; border-radius: 0; margin: 0;
+  padding: 6px 12px 8px; font: inherit; cursor: pointer;
+  color: var(--wm-text-2, var(--layout-color-2));
+}
+#wmSiteBar .wm-site:hover {
+  color: var(--wm-text, var(--layout-color-1));
+  background-color: var(--wm-bg-2, var(--layout-background-2));
+}
+#wmSiteBar .wm-site.active {
+  color: var(--wm-accent-text, var(--selected-item-color));
+  border-bottom-color: currentColor; font-weight: 600;
+}
+
+/* ---------- Message header: close button, no wrapping, overflow ---------- */
+#wmCloseMessage { list-style-image: var(--icon-close); }
+#header-view-toolbar { flex-wrap: nowrap !important; }
+#header-view-toolbar > [wm-overflow], #composeToolbar2 > [wm-overflow] { display: none !important; }
+
+/* ---------- Compose toolbar: discard, kebab menu, narrow layout ---------- */
+#wmDiscard { margin-inline-start: 8px; }
+#wmComposeMore { display: none !important; }
+#composeToolbar2[wm-has-overflow] > #wmComposeMore { display: inline-flex !important; order: 100; list-style-image: var(--icon-kebab); }
+#wmComposeMore > .toolbarbutton-menu-dropmarker { display: none; }
+@media (max-width: 760px) {
+  #composeToolbar2 toolbarbutton:not(#button-send, #wmDiscard) .toolbarbutton-text { display: none !important; }
+  #FormatToolbar { flex-wrap: wrap !important; }
+  #composeToolbar2 :is(#button-send, #wmDiscard) { flex-shrink: 0 !important; min-width: max-content !important; }
+  #composeToolbar2 :is(#button-send, #wmDiscard) .toolbarbutton-text { overflow: visible !important; text-overflow: clip !important; }
+}
+
+/* ---------- Bottom bar (spaces) when the theme puts it below the left pane ---------- */
+#spacesToolbar [wm-overflow] { display: none !important; }
+#wmSpacesMore { display: none; }
+#spacesToolbar[wm-dynamic] #settingsButton { display: none !important; }
+#spacesToolbar[wm-dynamic] #wmSpacesMore { display: inline-flex; }
+#wmSpacesMore > img { content: var(--icon-kebab); }
+
+/* ---------- Toggle buttons (left pane, message list) ---------- */
+.wm-pane-toggle {
+  appearance: none; background: transparent; border: none; border-radius: 4px; margin: 0 2px;
+  min-width: 36px; height: 32px; padding: 0; cursor: pointer; color: inherit;
+  font: 16px "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif;
+}
+.wm-pane-toggle:hover { background-color: rgba(127, 127, 127, 0.2); }
+
+/* Same minimum width of the left pane everywhere */
+body:not([wm-sidebar-collapsed]) #folderPane { min-inline-size: 180px !important; }
+:root:not([wm-sidebar-collapsed]) #calSidebar { min-inline-size: 180px !important; }
+body:not([wm-sidebar-collapsed]) { --ab-pane-min-width: 180px !important; }
+
+/* Mail: collapsed folder pane = icon rail */
+body[wm-sidebar-collapsed] { --folderPaneSplitter-width: 56px !important; }
+body[wm-sidebar-collapsed] #folderPane { min-inline-size: 56px !important; }
+body[wm-sidebar-collapsed] #folderPaneSplitter { display: none !important; }
+body[wm-sidebar-collapsed] #folderPaneHeaderBar { flex-direction: column !important; align-items: center !important; padding-inline: 0 !important; }
+body[wm-sidebar-collapsed] #folderPaneHeaderBar > :not(.wm-pane-toggle, #folderPaneWriteMessage) { display: none !important; }
+body[wm-sidebar-collapsed] #wmToggleFolders { order: -2 !important; }
+body[wm-sidebar-collapsed] #wmToggleThreads { order: -1 !important; }
+body[wm-sidebar-collapsed] #folderPaneWriteMessage { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; }
+body[wm-sidebar-collapsed] #folderTree :is(.name, .unread-count, .total-count, .folder-size, .twisty, .mode-container) { display: none !important; }
+body[wm-sidebar-collapsed] #folderTree li > .container { justify-content: center !important; padding-inline: 0 !important; margin-inline: 0 !important; }
+body[wm-sidebar-collapsed] #folderTree .icon { margin-inline: 0 !important; }
+body[wm-sidebar-collapsed] #folderTree ul { --depth: 0 !important; --indent: 0px !important; }
+
+/* Calendar: collapsed sidebar */
+:root[wm-sidebar-collapsed] #calSidebar { width: 56px !important; min-width: 56px !important; max-width: 56px !important; }
+:root[wm-sidebar-collapsed] #calsidebar_splitter { display: none !important; }
+:root[wm-sidebar-collapsed] #calSidebar > :not(#wmToggleCalSidebar, #primaryButtonSidePanel) { display: none !important; }
+:root[wm-sidebar-collapsed] #primaryButtonSidePanel { flex-direction: column !important; align-items: center !important; padding-inline: 0 !important; }
+:root[wm-sidebar-collapsed] #primaryButtonSidePanel button { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; margin-inline: 0 !important; }
+#wmToggleCalSidebar { align-self: flex-start; margin: 6px 10px 0; }
+:root[wm-sidebar-collapsed] #wmToggleCalSidebar { align-self: center; margin-inline: 0; }
+
+/* Address book: collapsed books pane */
+body[wm-sidebar-collapsed] { --booksSplitter-width: 56px !important; --ab-pane-min-width: 56px !important; }
+body[wm-sidebar-collapsed] #booksSplitter { display: none !important; }
+body[wm-sidebar-collapsed] #booksPaneHeaderBar { flex-direction: column !important; align-items: center !important; padding-inline: 0 !important; }
+body[wm-sidebar-collapsed] #booksPaneHeaderBar > :not(.wm-pane-toggle, #booksPaneCreateContact) { display: none !important; }
+body[wm-sidebar-collapsed] #booksPaneCreateContact { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; }
+body[wm-sidebar-collapsed] #books :is(.bookRow-name, .listRow-name, .bookRow-menu, .listRow-menu, .twisty) { display: none !important; }
+body[wm-sidebar-collapsed] #books :is(.bookRow-container, .listRow-container) { justify-content: center !important; padding-inline: 0 !important; margin-inline: 0 !important; }
+body[wm-sidebar-collapsed] :is(.books-pane-bottom, #cardCount) { display: none !important; }
+
+/* Mail: hidden message list (vertical layout) - the reading pane takes the space */
+body.layout-vertical:not(.account-central)[wm-threads-collapsed] :is(#threadPane, #messagePaneSplitter) { display: none !important; }
+body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
+  grid-template-columns: minmax(auto, var(--folderPaneSplitter-width)) min-content 0 0 minmax(auto, 1fr) !important;
+}

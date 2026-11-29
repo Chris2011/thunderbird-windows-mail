@@ -1,38 +1,38 @@
-/* Windows Mail Look für Thunderbird 140 – Light + Dark
-   Hell/Dunkel folgt dem Thunderbird-Design (Standard: wie Windows).
-   Farben unten in den zwei :root-Blöcken ändern.
-   Schriftgröße NICHT hier ändern, sondern über mail.uifontsize (user.js),
-   sonst passt die Zeilenhöhe der Nachrichtenliste nicht. */
+/* Windows Mail Look for Thunderbird (140+) - light and dark
+   Light/dark follows the Thunderbird theme (default: like Windows).
+   Change colours in the two :root blocks below.
+   Do NOT change the font size here but via mail.uifontsize (user.js),
+   otherwise the row height of the message list does not fit. */
 
-/* ---------- Farben: Light ---------- */
+/* ---------- Colours: light ---------- */
 :root {
-  --wm-accent: #0067C0;          /* Buttons, Markierung */
-  --wm-accent-text: #005FB8;     /* Ungelesen-Betreff, Links */
-  --wm-nav: #0063B1;             /* Ordnerleiste */
-  --wm-rail: #004E8C;            /* Leiste ganz links */
+  --wm-accent: #0067C0;          /* buttons, selection */
+  --wm-accent-text: #005FB8;     /* unread subject, links */
+  --wm-nav: #0063B1;             /* folder pane */
+  --wm-rail: #004E8C;            /* bottom bar */
   --wm-nav-text: #FFFFFF;
   --wm-nav-text-2: rgba(255, 255, 255, 0.82);
   --wm-nav-hover: rgba(255, 255, 255, 0.14);
   --wm-nav-selected: rgba(255, 255, 255, 0.26);
 
-  --wm-bg: #FFFFFF;              /* Liste, Lesebereich */
-  --wm-bg-2: #F3F3F3;            /* Titelleiste, Hover */
+  --wm-bg: #FFFFFF;              /* list, reading pane */
+  --wm-bg-2: #F3F3F3;            /* title bar, hover */
   --wm-border: #E1E1E1;
   --wm-text: #1A1A1A;
-  --wm-text-2: #5A5A5A;          /* Datum, Nebeninfos */
+  --wm-text-2: #5A5A5A;          /* date, secondary info */
   --wm-selected: #CCE4F7;
   --wm-selected-text: #1A1A1A;
 
-  /* Zahlen in der Ordnerleiste */
-  --wm-unread-bg: #FFFFFF;       /* ungelesen: weiße Pille */
+  /* Counters in the folder pane */
+  --wm-unread-bg: #FFFFFF;       /* unread: white pill */
   --wm-unread-text: #004E8C;
-  --wm-new-bg: #FFC83D;          /* neu eingetroffen: gelbe Pille */
+  --wm-new-bg: #FFC83D;          /* new mail: yellow pill */
   --wm-new-text: #1A1A1A;
-  --wm-total-text: #CFE6FF;      /* gesamt: hellblau */
-  --wm-size-text: #E3D9FF;       /* MB: helles Lila */
+  --wm-total-text: #CFE6FF;      /* total: light blue */
+  --wm-size-text: #E3D9FF;       /* size: light purple */
 }
 
-/* ---------- Farben: Dark ---------- */
+/* ---------- Colours: dark ---------- */
 @media (prefers-color-scheme: dark) {
   :root {
     --wm-accent: #0067C0;
@@ -61,7 +61,7 @@
   }
 }
 
-/* ---------- Thunderbird-Variablen umbiegen ---------- */
+/* ---------- Map Thunderbird variables ---------- */
 :root {
   --selected-item-color: var(--wm-accent) !important;
   --selected-item-text-color: #FFFFFF !important;
@@ -84,7 +84,7 @@
   --tree-view-bg: var(--wm-bg) !important;
 }
 
-/* ---------- Titelleiste, Tabs, Symbolleiste ---------- */
+/* ---------- Title bar, tabs, toolbar ---------- */
 
 #navigation-toolbox,
 #titlebar {
@@ -109,10 +109,10 @@ unified-toolbar,
   border-bottom: 1px solid var(--wm-border) !important;
 }
 
-/* ---------- Leiste Mail/Kalender/... unten in der Ordnerleiste ---------- */
+/* ---------- Bottom bar (Mail, Calendar, ...) below the left pane ---------- */
 
 :root {
-  --wm-pane-width: 270px;       /* Breite der Leiste unten = Mindestbreite Ordnerleiste */
+  --wm-pane-width: 270px;       /* bottom bar width = minimum folder pane width */
   --wm-bar-height: 52px;
 }
 
@@ -126,14 +126,14 @@ unified-toolbar,
   flex-direction: row !important;
   align-items: center !important;
   gap: 0 !important;
-  /* gleiche Farbe wie Ordnerleiste: wirkt nahtlos, auch wenn die Ordnerleiste breiter ist */
+  /* same colour as the folder pane: seamless even when the pane is wider */
   background-color: var(--wm-nav) !important;
   background-image: none !important;
   color: var(--wm-nav-text) !important;
   border: none !important;
 }
 
-/* Inhalt nicht mehr nach rechts schieben */
+/* do not shift the content to the right */
 #spacesToolbar ~ #messengerBody,
 #spacesToolbar ~ #navigation-toolbox #titlebar {
   margin-inline-start: 0 !important;
@@ -167,12 +167,12 @@ unified-toolbar,
   border-radius: 4px !important;
 }
 
-/* Chat wird nicht gebraucht */
+/* chat is not needed */
 #chatButton {
   display: none !important;
 }
 
-/* Einklappen gibt es bei Windows Mail nicht */
+/* Windows Mail has no collapse button */
 #collapseButton {
   display: none !important;
 }
@@ -181,33 +181,33 @@ unified-toolbar,
   background-color: var(--wm-nav-hover) !important;
 }
 
-/* Statusleiste (Hauptfenster) beginnt rechts neben der Leiste */
+/* status bar (main window) starts right of the bottom bar */
 #messengerWindow #status-bar {
   padding-inline-start: var(--wm-pane-width) !important;
 }
 
-/* Ordnerleiste: frei ziehbar, aber nicht schmaler als die Leiste; unten Platz für die Leiste */
+/* folder pane: room at the bottom for the bar */
 #folderPane {
   padding-bottom: var(--wm-bar-height) !important;
 }
 
-/* Ohne Plugin: Ordnerleiste nicht schmaler als die Leiste unten.
-   Mit Plugin passt sich die Leiste unten an (und hat ein "⋯"-Menü). */
+/* Without the add-on: folder pane not narrower than the bottom bar.
+   With the add-on the bottom bar adapts (and gets a kebab menu). */
 :root:not([wm-dynamic-bar]) #folderPane {
   min-width: var(--wm-pane-width) !important;
 }
 
-/* Plugin (optional): eingeklappte Ordnerleiste -> Symbole mittig */
+/* Add-on (optional): collapsed folder pane -> centred icons */
 body[wm-sidebar-collapsed] #folderTree li > .container {
   padding-inline: 0 !important;
 }
 
-/* Kalender: Platz unten für die Leiste */
+/* Calendar: room at the bottom for the bar */
 #calSidebar {
   padding-bottom: var(--wm-bar-height) !important;
 }
 
-/* ---------- Ordnerleiste ---------- */
+/* ---------- Folder pane ---------- */
 
 #folderPane {
   background-color: var(--wm-nav) !important;
@@ -258,7 +258,7 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   outline: none !important;
 }
 
-/* Linien-Icons wie bei Windows Mail */
+/* line icons like Windows Mail */
 #folderTree .icon {
   --icon-color: var(--wm-nav-text) !important;
   fill: transparent !important;
@@ -270,7 +270,7 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   margin-inline: 10px 8px !important;
 }
 
-/* Zahlen: ungelesen (Pille), neu (gelbe Pille), gesamt, MB */
+/* counters: unread (pill), new (yellow pill), total, size */
 #folderTree .folder-count-badge,
 #folderTree .folder-size {
   font-variant-numeric: tabular-nums !important;
@@ -310,7 +310,7 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   border-color: rgba(255, 255, 255, 0.15) !important;
 }
 
-/* ---------- Nachrichtenliste ---------- */
+/* ---------- Message list ---------- */
 
 #threadTree {
   --tree-card-block: 0px !important;
@@ -364,7 +364,7 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   font-weight: 600 !important;
 }
 
-/* Ungelesen: Balken links, Betreff in Akzentfarbe + fett */
+/* unread: bar on the left, subject in accent colour and bold */
 #threadTree tr[data-properties~="unread"] .card-container {
   box-shadow: inset 4px 0 0 var(--wm-accent-text) !important;
 }
@@ -374,7 +374,7 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   font-weight: 700 !important;
 }
 
-/* Tabellenansicht (falls umgeschaltet) */
+/* table view (if switched) */
 #threadTree tr.table-layout {
   color: var(--wm-text) !important;
 }
@@ -384,20 +384,20 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   color: var(--wm-selected-text) !important;
 }
 
-/* ---------- Lesebereich ---------- */
+/* ---------- Reading pane ---------- */
 
 #messagePane {
   background-color: var(--wm-bg) !important;
 }
 
-/* ---------- Verfassen-Fenster ---------- */
+/* ---------- Compose window ---------- */
 
 #msgcomposeWindow {
   background-color: var(--wm-bg) !important;
   color: var(--wm-text) !important;
 }
 
-/* Obere Leiste: flach, gleiche Farbe wie der Inhalt */
+/* top toolbar: flat, same colour as the content */
 #compose-toolbox,
 #compose-toolbox > toolbar,
 #composeToolbar2 {
@@ -421,7 +421,7 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   background-color: var(--wm-bg-2) !important;
 }
 
-/* Senden: flach, ganz rechts, in Akzentfarbe (wie Windows Mail) */
+/* send: flat, far right, accent colour (like Windows Mail) */
 #button-send {
   -moz-box-ordinal-group: 99 !important;
   order: 99 !important;
@@ -432,13 +432,13 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   margin-inline-start: 8px !important;
 }
 
-/* Add-on "Windows Mail Dock" (optional): "Verwerfen" links neben "Senden" */
+/* Add-on "Windows Mail Dock" (optional): "Discard" left of "Send" */
 #wmDiscard {
   order: 98 !important;
   color: var(--wm-text) !important;
 }
 
-/* Formatleiste nach oben, als hellgraue Leiste */
+/* formatting toolbar on top, as a light grey bar */
 #composeContentBox {
   grid-template-areas:
     "contacts contacts-splitter format-toolbar"
@@ -453,7 +453,7 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
     min-content
     minmax(33%, 1fr)
     min-content
-    min-content !important; /* Raster wie Thunderbird 153, nur Formatleiste nach oben */
+    min-content !important; /* grid like Thunderbird 153, only the formatting bar moved up */
 }
 
 #FormatToolbox {
@@ -480,7 +480,7 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   color: var(--wm-text) !important;
 }
 
-/* Kopfbereich: Zeilen mit Beschriftung links, feine Linie darunter */
+/* header: rows with the label on the left and a thin line below */
 #MsgHeadersToolbar {
   background-color: var(--wm-bg) !important;
   color: var(--wm-text) !important;
@@ -514,7 +514,7 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   text-align: start !important;
   padding: 0 !important;
   margin: 0 !important;
-  margin-inline-end: 4px !important; /* kleiner Abstand Beschriftung -> Feld */
+  margin-inline-end: 4px !important; /* small gap label -> field */
 }
 
 #identityLabel-box label,
@@ -544,7 +544,7 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   display: none !important;
 }
 
-/* Eingabefelder selbst: ohne Rahmen */
+/* input fields themselves: no border */
 .address-container,
 #msgSubject {
   background-color: transparent !important;
@@ -567,14 +567,14 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   padding-inline: 10px !important;
 }
 
-/* Anhänge */
+/* attachments */
 #attachmentArea,
 #attachmentBucket {
   background-color: var(--wm-bg-2) !important;
   color: var(--wm-text) !important;
 }
 
-/* ---------- Suchfelder: auch nur eine Linie ---------- */
+/* ---------- Search fields: just a line ---------- */
 
 :root {
   --search-bar-background: transparent !important;
@@ -593,7 +593,7 @@ global-search-bar:focus-within {
   border-bottom: 2px solid var(--wm-accent-text) !important;
 }
 
-/* ---------- Kopfzeile einer geöffneten Mail: flache Knöpfe ---------- */
+/* ---------- Header of an opened message: flat buttons ---------- */
 
 #header-view-toolbar toolbarbutton.message-header-view-button,
 #header-view-toolbar toolbarbutton[is="toolbarbutton-menu-button"] {
@@ -607,14 +607,14 @@ global-search-bar:focus-within {
   background-color: var(--wm-bg-2) !important;
 }
 
-/* ---------- Kalender ---------- */
+/* ---------- Calendar ---------- */
 
 #calSidebar {
   background-color: var(--wm-nav) !important;
   color: var(--wm-nav-text) !important;
 }
 
-/* Mini-Monat direkt auf der blauen Leiste, wie Windows Kalender */
+/* mini month directly on the blue pane, like Windows Calendar */
 #calSidebar calendar-minimonth {
   --mmMainBackground: transparent !important;
   --mmMainBorderColor: transparent !important;
@@ -636,7 +636,23 @@ global-search-bar:focus-within {
   --mmHighlightColor: var(--wm-nav) !important;
   --mmHighlightBackground: #FFFFFF !important;
   --mmHighlightBorderColor: transparent !important;
+  /* less padding so the month fits a narrow pane with the larger font */
+  --mmDayPadding: 3px 0 !important;
   color: var(--wm-nav-text) !important;
+}
+
+#calSidebar .minimonth-cal-box {
+  inline-size: 100%;
+  padding: 4px 0 !important;
+}
+
+/* month/year header: tighter, and it may wrap instead of widening the pane */
+#calSidebar .minimonth-month-box {
+  white-space: normal !important;
+}
+
+#calSidebar .minimonth-nav-section {
+  margin: 2px 0 !important;
 }
 
 #calSidebar calendar-minimonth button,
@@ -655,7 +671,7 @@ global-search-bar:focus-within {
   color: var(--wm-nav-text) !important;
 }
 
-/* Kalenderansicht und Tagesplan hell bzw. dunkel wie der Rest */
+/* calendar view and today pane light/dark like the rest */
 #calendarContent,
 #calendar-view-box,
 #today-pane-panel,
@@ -670,12 +686,12 @@ global-search-bar:focus-within {
   border-inline-start: 1px solid var(--wm-border) !important;
 }
 
-/* Heutiger Tag im Kopf der Wochen-/Tagesansicht: gut lesbare Akzentfarbe */
+/* today in the week/day view header: readable accent colour */
 #calendarContent [relation="today"]:not(.calendar-month-day-box-date-label) {
   color: var(--wm-accent-text) !important;
 }
 
-/* ---------- Statusleiste ---------- */
+/* ---------- Status bar ---------- */
 
 #status-bar {
   background-color: var(--wm-bg-2) !important;

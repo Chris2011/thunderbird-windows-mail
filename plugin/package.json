@@ -1,0 +1,21 @@
+{
+  "name": "windows-mail-dock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thunderbird add-on: Windows Mail style compose in the reading pane, split view, collapsible panes and more.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:dev": "node scripts/build.mjs --dev",
+    "typecheck": "tsc --noEmit",
+    "package": "node scripts/build.mjs --package",
+    "package:dev": "node scripts/build.mjs --dev --package",
+    "check": "npm run typecheck && npm run package"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "fflate": "0.8.2",
+    "typescript": "5.9.3"
+  }
+}

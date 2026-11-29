@@ -1,0 +1,16 @@
+{
+  "extensionName": { "message": "Windows Mail Dock" },
+  "extensionDescription": { "message": "Windows Mail style for Thunderbird: compose in the reading pane, split view, collapsible panes, start page with heise sections." },
+  "discard": { "message": "Discard" },
+  "discardTooltip": { "message": "Discard this message" },
+  "discardConfirmTitle": { "message": "Discard" },
+  "discardConfirmText": { "message": "Discard this message? What you wrote will be lost." },
+  "close": { "message": "Close" },
+  "closeMessageTooltip": { "message": "Close message" },
+  "more": { "message": "More" },
+  "sidebarCollapse": { "message": "Collapse pane" },
+  "sidebarExpand": { "message": "Expand pane" },
+  "listHide": { "message": "Hide message list" },
+  "listShow": { "message": "Show message list" },
+  "dragToResize": { "message": "Drag to resize" }
+}

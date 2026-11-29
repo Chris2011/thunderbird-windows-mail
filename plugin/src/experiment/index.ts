@@ -1,0 +1,75 @@
+/**
+ * Windows Mail Dock - experiment API "composeDock".
+ *
+ * Entry point of the privileged part of the add-on. Thunderbird loads this
+ * file (bundled into implementation.js) and expects the API class on the
+ * global object.
+ */
+
+import { removeEmbed } from "./compose/embed";
+import { startIntercept, stopIntercept } from "./compose/intercept";
+import { patchComposeService, unpatchComposeService } from "./compose/service";
+import { createTimer, currentAbout3 } from "./core/env";
+import { initI18n } from "./core/i18n";
+import { guarded, log } from "./core/log";
+import { runDevScenario } from "./dev/scenario";
+import { updateHeaderOverflow } from "./message-header/overflow";
+import { patchAllPanes } from "./reading-pane/pane";
+import { ensureStartPagePrefs } from "./reading-pane/start-page";
+import { syncSidebarWidth } from "./sidebar/width";
+import { cleanupSpacesBar, updateSpacesBar } from "./spaces/bar";
+
+const { ExtensionCommon } = ChromeUtils.importESModule("resource://gre/modules/ExtensionCommon.sys.mjs");
+
+let started = false;
+let paneTimer: any = null;
+let layoutTimer: any = null;
+
+/** Fast loop: layout that depends on sizes (widths, overflow menus). */
+function layoutTick(): void {
+  guarded("syncSidebarWidth", syncSidebarWidth);
+  guarded("updateHeaderOverflow", () => updateHeaderOverflow(currentAbout3()));
+  guarded("updateSpacesBar", updateSpacesBar);
+}
+
+function start(): void {
+  if (started) return;
+  started = true;
+  ensureStartPagePrefs();
+  startIntercept();
+  guarded("patchComposeService", patchComposeService);
+  patchAllPanes();
+  paneTimer = createTimer(() => guarded("patchAllPanes", patchAllPanes), 1000);
+  layoutTimer = createTimer(layoutTick, 250);
+  if (__DEV__) runDevScenario();
+  log("started");
+}
+
+function stop(): void {
+  if (!started) return;
+  started = false;
+  stopIntercept();
+  guarded("unpatchComposeService", unpatchComposeService);
+  paneTimer?.cancel();
+  layoutTimer?.cancel();
+  paneTimer = layoutTimer = null;
+  cleanupSpacesBar();
+  removeEmbed();
+}
+
+(globalThis as any).composeDock = class extends ExtensionCommon.ExtensionAPI {
+  onShutdown(isAppShutdown: boolean) {
+    if (!isAppShutdown) stop();
+  }
+
+  getAPI(context: any) {
+    initI18n(context.extension);
+    return {
+      composeDock: {
+        async start() {
+          start();
+        },
+      },
+    };
+  }
+};

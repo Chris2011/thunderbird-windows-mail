@@ -1,0 +1,16 @@
+{
+  "extensionName": { "message": "Windows Mail Dock" },
+  "extensionDescription": { "message": "Windows-Mail-Stil für Thunderbird: Verfassen im Lesebereich, Split-Ansicht, einklappbare Leisten, Startseite mit heise-Rubriken." },
+  "discard": { "message": "Verwerfen" },
+  "discardTooltip": { "message": "Nachricht verwerfen" },
+  "discardConfirmTitle": { "message": "Verwerfen" },
+  "discardConfirmText": { "message": "Diese Nachricht verwerfen? Der Text geht verloren." },
+  "close": { "message": "Schließen" },
+  "closeMessageTooltip": { "message": "Mail schließen" },
+  "more": { "message": "Mehr" },
+  "sidebarCollapse": { "message": "Leiste einklappen" },
+  "sidebarExpand": { "message": "Leiste aufklappen" },
+  "listHide": { "message": "Mail-Liste ausblenden" },
+  "listShow": { "message": "Mail-Liste einblenden" },
+  "dragToResize": { "message": "Ziehen zum Ändern der Breite" }
+}

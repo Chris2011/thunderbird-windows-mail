@@ -1,0 +1,34 @@
+{
+  "manifest_version": 2,
+  "name": "__MSG_extensionName__",
+  "description": "__MSG_extensionDescription__",
+  "version": "1.0.0",
+  "author": "Chris2011",
+  "homepage_url": "https://github.com/Chris2011/thunderbird-windows-mail",
+  "default_locale": "en",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "windows-mail-dock@chris2011.github.io",
+      "strict_min_version": "140.0",
+      "strict_max_version": "153.*"
+    }
+  },
+  "icons": {
+    "32": "icons/icon.svg",
+    "64": "icons/icon.svg",
+    "128": "icons/icon.svg"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "experiment_apis": {
+    "composeDock": {
+      "schema": "schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["composeDock"]],
+        "script": "experiment/implementation.js"
+      }
+    }
+  }
+}

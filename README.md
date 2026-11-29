@@ -1,73 +1,73 @@
+<img src="plugin/static/icons/icon.svg" width="96" align="right" alt="">
+
 # Thunderbird – Windows Mail Look
 
-Thunderbird im Stil der Windows-10/11-App **Mail** (inkl. Kalender und Kontakte), hell und dunkel.
-Zwei unabhängige Teile – einzeln oder zusammen nutzbar:
+Makes Thunderbird look and behave like the Windows 10/11 **Mail** app (including Calendar and Contacts), in light and dark.
+It consists of two independent parts that can be used on their own or together:
 
-| Teil | Was es macht |
+| Part | What it does |
 |---|---|
-| **[Theme](theme/)** (`userChrome.css` + `userContent.css`) | Optik: blaue Navigationsleiste, flache Listen, Linien-Eingabefelder, größere Schrift, Mail/Kalender/Kontakte/Aufgaben/Einstellungen als Leiste unten links, Kalender und Adressbuch im gleichen Stil, Light + Dark (folgt Windows). |
-| **[Plugin](plugin/)** „Windows Mail Dock“ | Verhalten: Neue Mail / Antworten / Weiterleiten öffnet direkt im Lesebereich statt in einem eigenen Fenster (mit „Verwerfen“), „Schließen“-Knopf für geöffnete Mails, heise-Startseite mit Umschaltleiste (heise online, Developer, Security, Make), wenn keine Mail gewählt ist. Mit dem Theme: die Leiste unten ist immer so breit wie die linke Leiste des aktiven Tabs (Ordner, Kalender, Adressbücher), Einstellungen und alles, was nicht mehr hineinpasst, liegen im Kebab-Menü (⋮). Split-Ansicht: Mail anklicken, während ein Entwurf offen ist, zeigt sie daneben (Breite per Griff ziehbar). Die linke Leiste (Ordner, Kalender, Adressbücher) klappt per ☰ zur Symbol-Leiste ein – in allen Bereichen gemeinsam und überall gleich breit (Ziehen in einem Bereich gilt für alle); die Mail-Liste lässt sich per Knopf daneben ausblenden. Knöpfe in Mail-Kopfzeile und Entwurf brechen nicht um, Überzähliges wandert ins ⋮-Menü. |
+| **[Theme](theme/)** (`userChrome.css` + `userContent.css`) | Look: blue navigation pane, flat lists, underline input fields, larger font, Mail/Calendar/Contacts/Tasks/Settings as a bar at the bottom left, Calendar and Address Book in the same style, light and dark (follows Windows). |
+| **[Add-on](plugin/)** "Windows Mail Dock" | Behaviour: new message / reply / forward opens right in the reading pane instead of a separate window (with a "Discard" button), a "Close" button for opened messages, a start page with heise online / Developer / Security / Make when no message is selected (links open in the browser), split view (click a message while writing: it opens next to the draft, width adjustable), collapsible left pane (icon rail) shared by Mail, Calendar and Address Book with one common width, hideable message list. With the theme the bottom bar always matches the width of the left pane; what does not fit moves into a kebab menu (⋮). Toolbar buttons of the message header and the compose window never wrap, overflow goes into a ⋮ menu. |
 
-Getestet mit Thunderbird 153 (ESR) unter Windows 11.
+Tested with Thunderbird 153 ESR on Windows 11.
 
 ## Screenshots
 
-Demo-Profil mit erfundenen Daten.
+Demo profile with made-up data.
 
-| | Hell | Dunkel |
+| | Light | Dark |
 |---|---|---|
-| Mail | ![Mail hell](screenshots/mail-light.png) | ![Mail dunkel](screenshots/mail-dark.png) |
-| Verfassen im Lesebereich (Plugin) | | ![Verfassen dunkel](screenshots/compose-dark.png) |
-| Kalender | ![Kalender hell](screenshots/calendar-light.png) | ![Kalender dunkel](screenshots/calendar-dark.png) |
-| Kontakte | ![Kontakte hell](screenshots/contacts-light.png) | ![Kontakte dunkel](screenshots/contacts-dark.png) |
+| Mail | ![Mail light](screenshots/mail-light.png) | ![Mail dark](screenshots/mail-dark.png) |
+| Compose in the reading pane + split view (add-on) | ![Compose light](screenshots/compose-light.png) | ![Compose dark](screenshots/compose-dark.png) |
+| Collapsed pane, hidden message list (add-on) | ![Compact light](screenshots/compact-light.png) | ![Compact dark](screenshots/compact-dark.png) |
+| Calendar | ![Calendar light](screenshots/calendar-light.png) | ![Calendar dark](screenshots/calendar-dark.png) |
+| Contacts | ![Contacts light](screenshots/contacts-light.png) | ![Contacts dark](screenshots/contacts-dark.png) |
 
-## Theme installieren
+## Install the theme
 
-Thunderbird schließen, dann:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File theme\install.ps1 -ProfilePath "C:\Pfad\zum\Thunderbird-Profil"
-```
-
-Den Profilordner zeigt Thunderbird unter *Hilfe → Informationen zur Fehlerbehebung → Profilordner*.
-Bei **Thunderbird Portable** reicht ein Doppelklick auf `theme\install.cmd`, wenn der Repo-Ordner im Portable-Ordner liegt (das Skript sucht `..\Data\profile` bzw. `..\..\Data\profile`).
-
-Das Skript
-
-- kopiert `userChrome.css` und `userContent.css` nach `<Profil>\chrome\`,
-- setzt in `<Profil>\user.js`: Stylesheets aktiv, senkrechtes Layout, Kartenansicht, Schriftgröße 16, große Abstände,
-- blendet die Leiste unten links und die Ordner-Kopfzeile ein, legt das Verfassen-Fenster rechts über den Lesebereich und blendet dort die Menüleiste aus (Alt zeigt sie).
-
-Farben ändern: oben in `theme/userChrome.css` (und für das Adressbuch in `theme/userContent.css`) die Werte `--wm-…`; erster Block = hell, Block unter `@media (prefers-color-scheme: dark)` = dunkel.
-Schriftgröße/Abstände: `mail.uifontsize` / `mail.uidensity` in `theme/install.ps1` – nicht per CSS, sonst schneidet Thunderbird die Mail-Liste ab.
-
-Entfernen: `<Profil>\chrome\userChrome.css` und `userContent.css` löschen, in `<Profil>\user.js` den Block `// >>> Windows Mail Look` … `// <<< Windows Mail Look` löschen.
-
-## Plugin installieren
+Close Thunderbird, then run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File build.ps1
+powershell -ExecutionPolicy Bypass -File theme\install.ps1 -ProfilePath "C:\path\to\thunderbird\profile"
 ```
 
-erzeugt `dist\wm-compose-dock@local.xpi`. Dann in Thunderbird *Add-ons und Themes → Zahnrad → Add-on aus Datei installieren…* und die `.xpi` wählen.
-Alternativ (Thunderbird geschlossen): `plugin\install.ps1 -ProfilePath "…"` legt die `.xpi` ins Profil; Thunderbird fragt beim Start, ob es aktiviert werden soll.
+Thunderbird shows the profile folder under *Help → Troubleshooting Information → Profile Folder*.
+With **Thunderbird Portable** a double click on `theme\install.cmd` is enough when the repository folder sits inside the portable folder (the script looks for `..\Data\profile` and `..\..\Data\profile`).
 
-Hinweise:
+The script
 
-- Das Plugin ist ein **Experiment-Add-on** mit vollem Zugriff auf Thunderbird (anders lässt sich das Verfassen-Fenster nicht in den Lesebereich holen). Es ist nicht signiert; Thunderbird erlaubt das.
-- Verfassen im Lesebereich: „Verwerfen“ schließt ohne zu speichern (fragt nach, wenn schon etwas geschrieben wurde), `Strg+W` schließt mit Speichern-Abfrage. Ist schon ein Entwurf offen oder ein anderer Tab aktiv, öffnet Thunderbird wie gewohnt ein Fenster.
-- Links auf den heise-Seiten öffnen sich im Standardbrowser.
-- Protokoll für Fehlersuche: `<Profil>\wm-dock.log`.
-- Nach Thunderbird-Updates kann eine Anpassung nötig sein.
+- copies `userChrome.css` and `userContent.css` to `<profile>\chrome\`,
+- sets in `<profile>\user.js`: custom stylesheets enabled, vertical layout, cards view, font size 16, spacious density,
+- shows the bottom bar and the folder pane header, places the compose window over the reading pane and hides its menu bar there (Alt shows it).
 
-## Aufbau
+Colours: change the `--wm-…` values at the top of `theme/userChrome.css` (and `theme/userContent.css` for the address book). The first block is light, the block under `@media (prefers-color-scheme: dark)` is dark.
+Font size and spacing: `mail.uifontsize` / `mail.uidensity` in `theme/install.ps1`. Do not change them via CSS, otherwise Thunderbird cuts off the message list.
+
+Uninstall: delete `<profile>\chrome\userChrome.css` and `userContent.css`, and remove the block `// >>> Windows Mail Look` … `// <<< Windows Mail Look` from `<profile>\user.js`.
+
+## Install the add-on
+
+Download `windows-mail-dock-<version>.xpi` from the [releases](https://github.com/Chris2011/thunderbird-windows-mail/releases) (or build it, see [plugin/README.md](plugin/README.md)).
+In Thunderbird open *Add-ons and Themes → gear → Install Add-on From File…* and pick the `.xpi`.
+Alternatively, with Thunderbird closed: `plugin\install.ps1 -ProfilePath "…"` puts the `.xpi` into the profile; Thunderbird asks on start whether to enable it.
+
+Notes:
+
+- The add-on is an **experiment add-on** with full access to Thunderbird. There is no other way to move the compose window into the reading pane.
+- Compose in the reading pane: "Discard" closes without saving (it asks if something was written), `Ctrl+W` closes with the save prompt. If a new message is already open, "New Message" jumps to it.
+- Log for troubleshooting: `<profile>\wm-dock.log`.
+- Thunderbird updates may need an adjustment; the add-on declares the tested versions (`strict_max_version`).
+
+## Repository layout
 
 ```
-theme/    userChrome.css, userContent.css, install.ps1, install.cmd
-plugin/   manifest.json, background.js, schema.json, implementation.js, install.ps1
-build.ps1 baut dist/wm-compose-dock@local.xpi
+theme/        userChrome.css, userContent.css, install.ps1, install.cmd
+plugin/       add-on source (TypeScript), build script, install.ps1 – see plugin/README.md
+screenshots/  images for this README
+.github/      CI and release workflows
 ```
 
-## Lizenz
+## License
 
 [MIT](LICENSE)
