@@ -43,7 +43,7 @@ Runtime log: `<profile>\wm-dock.log`.
 theme/         the look: userChrome.css, userContent.css (single source, bundled into the add-on)
                and a standalone installer for use without the add-on
 src/background.ts                 starts the experiment API
-src/options.ts                    options page (look on/off)
+src/options.ts                    options page (look and single options, see core/options.ts)
 src/experiment/index.ts           experiment entry: start/stop, timers
   core/        environment helpers, prefs, i18n, log, stylesheets (add-on CSS, bundled theme)
   compose/     embedding messengercompose.xhtml into the reading pane, compose service wrapper,

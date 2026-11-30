@@ -7,6 +7,8 @@ declare const browser: {
     start(): Promise<void>;
     getThemeState(): Promise<ThemeState>;
     setThemeEnabled(enabled: boolean): Promise<ThemeState>;
+    getOptions(): Promise<Record<string, boolean>>;
+    setOption(name: string, value: boolean): Promise<Record<string, boolean>>;
   };
   i18n: { getMessage(name: string): string };
 };

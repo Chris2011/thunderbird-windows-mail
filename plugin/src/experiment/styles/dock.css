@@ -89,8 +89,21 @@ body[wm-sidebar-collapsed] #folderPaneHeaderBar > :not(.wm-pane-toggle, #folderP
 body[wm-sidebar-collapsed] #wmToggleFolders { order: -2 !important; }
 body[wm-sidebar-collapsed] #wmToggleThreads { order: -1 !important; }
 body[wm-sidebar-collapsed] #folderPaneWriteMessage { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; }
-body[wm-sidebar-collapsed] #folderTree :is(.name, .unread-count, .total-count, .folder-size, .twisty, .mode-container) { display: none !important; }
-body[wm-sidebar-collapsed] #folderTree li > .container { justify-content: center !important; padding-inline: 0 !important; margin-inline: 0 !important; }
+body[wm-sidebar-collapsed] #folderTree :is(.name, .total-count, .folder-size, .twisty, .mode-container) { display: none !important; }
+body[wm-sidebar-collapsed] #folderTree li > .container { position: relative; justify-content: center !important; padding-inline: 0 !important; margin-inline: 0 !important; }
+/* unread count as a small bubble on the folder icon */
+body[wm-sidebar-collapsed] #folderTree .unread-count:empty { display: none !important; }
+body[wm-sidebar-collapsed] #folderTree .unread-count {
+  position: absolute;
+  top: 2px;
+  inset-inline-start: calc(50% + 2px);
+  min-width: 18px;
+  padding: 0 5px;
+  font-size: 0.7rem;
+  line-height: 18px;
+  text-align: center;
+  border-radius: 9px;
+}
 body[wm-sidebar-collapsed] #folderTree .icon { margin-inline: 0 !important; }
 body[wm-sidebar-collapsed] #folderTree ul { --depth: 0 !important; --indent: 0px !important; }
 
@@ -129,8 +142,8 @@ body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
 
 /* Animations (300 ms): panes collapsing/expanding and the mini month changing.
    wm-animating is only set during a toggle, so dragging a splitter stays direct. */
-:root[wm-animating] body,
-:root[wm-animating] #calSidebar {
+:root[wm-animating]:not([wm-off~="animations"]) body,
+:root[wm-animating]:not([wm-off~="animations"]) #calSidebar {
   transition: grid-template-columns 300ms ease, width 300ms ease, min-width 300ms ease !important;
 }
 
@@ -144,11 +157,17 @@ body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
   to { opacity: 1; transform: none; }
 }
 
-.minimonth-cal-box[wm-slide="next"] { animation: wm-slide-next 300ms ease-out; }
-.minimonth-cal-box[wm-slide="prev"] { animation: wm-slide-prev 300ms ease-out; }
+:root:not([wm-off~="animations"]) .minimonth-cal-box[wm-slide="next"] { animation: wm-slide-next 300ms ease-out; }
+:root:not([wm-off~="animations"]) .minimonth-cal-box[wm-slide="prev"] { animation: wm-slide-prev 300ms ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   :root[wm-animating] body,
   :root[wm-animating] #calSidebar { transition: none !important; }
-  .minimonth-cal-box[wm-slide] { animation: none; }
+  :root .minimonth-cal-box[wm-slide] { animation: none; }
+}
+
+/* Option "sender address": shown after the name in the message list */
+.wm-sender-email {
+  font-weight: normal;
+  opacity: 0.75;
 }

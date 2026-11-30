@@ -288,6 +288,15 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
   text-align: center !important;
 }
 
+/* collapsed folder pane (add-on icon rail): small bubble on the icon */
+body[wm-sidebar-collapsed] #folderTree .unread-count {
+  padding: 0 5px !important;
+  min-width: 18px !important;
+  font-size: 0.7rem !important;
+  line-height: 18px !important;
+  box-shadow: 0 0 0 2px var(--wm-nav) !important;
+}
+
 #folderTree li.new-messages > .container > .unread-count {
   background-color: var(--wm-new-bg) !important;
   color: var(--wm-new-text) !important;
@@ -884,4 +893,20 @@ global-search-bar:focus-within {
 /* collapsed folder pane (add-on icon rail): no section labels */
 body[wm-sidebar-collapsed] #folderTree ul::before {
   display: none !important;
+}
+
+/* options page: parts of the look that are switched off */
+:root[wm-off~="avatars"] #threadTree .card-layout .wm-avatar,
+:root[wm-off~="listTabs"] #wmListTabs,
+:root[wm-off~="folderSections"] #folderTree ul::before {
+  display: none !important;
+}
+
+:root[wm-off~="avatars"] #threadTree .card-layout:not([data-properties~="dummy"]) .thread-card-column:first-child {
+  min-inline-size: auto !important;
+  margin-inline-end: 6px !important;
+}
+
+:root[wm-off~="avatars"] #threadTree .card-layout:not([data-properties~="dummy"]) .read-status {
+  position: static !important;
 }

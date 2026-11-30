@@ -1,18 +1,30 @@
 /**
- * Options page: switches the bundled Windows Mail theme on or off.
+ * Options page: the Windows Mail look and the single options (prefs in the experiment).
  */
 
-const toggle = document.getElementById("theme") as HTMLInputElement;
+const themeToggle = document.getElementById("theme") as HTMLInputElement;
 const statusText = document.getElementById("status")!;
+const lookOptions = document.getElementById("lookOptions") as HTMLFieldSetElement;
+const optionInputs = [...document.querySelectorAll<HTMLInputElement>("input[data-option]")];
 
 for (const el of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
   el.textContent = browser.i18n.getMessage(el.dataset.i18n!);
 }
 
-function show(state: ThemeState): void {
-  toggle.checked = state != "off";
-  statusText.textContent = state == "userChrome" ? browser.i18n.getMessage("themeUserChrome") : "";
+function showTheme(state: ThemeState): void {
+  themeToggle.checked = state != "off";
+  lookOptions.disabled = state == "off";
+  statusText.textContent =
+    state == "userChrome" ? browser.i18n.getMessage("themeUserChrome") : state == "off" ? browser.i18n.getMessage("optionsNeedLook") : "";
 }
 
-browser.composeDock.getThemeState().then(show);
-toggle.addEventListener("change", () => browser.composeDock.setThemeEnabled(toggle.checked).then(show));
+function showOptions(options: Record<string, boolean>): void {
+  for (const input of optionInputs) input.checked = !!options[input.dataset.option!];
+}
+
+browser.composeDock.getThemeState().then(showTheme);
+browser.composeDock.getOptions().then(showOptions);
+themeToggle.addEventListener("change", () => browser.composeDock.setThemeEnabled(themeToggle.checked).then(showTheme));
+for (const input of optionInputs) {
+  input.addEventListener("change", () => browser.composeDock.setOption(input.dataset.option!, input.checked).then(showOptions));
+}

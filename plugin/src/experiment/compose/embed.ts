@@ -5,6 +5,7 @@
 
 import { COMPOSE_URL, HTML_NS, currentAbout3, mainWindow, tabmail } from "../core/env";
 import { log } from "../core/log";
+import { isOn, tagOptions } from "../core/options";
 import { addDockStyles } from "../core/styles";
 import { showStartIfEmpty, updateSiteBar } from "../reading-pane/start-page";
 import { addSplitHandle, removeSplitHandle } from "../reading-pane/split";
@@ -15,6 +16,7 @@ import { updateComposeOverflow } from "./toolbar";
 
 /** about:3pane that can host a draft right now, or null (then a normal window opens). */
 export function canEmbed(): ChromeWindow | null {
+  if (!isOn("composeInPane")) return null;
   const about3 = currentAbout3();
   if (!about3) return null; // no mail tab active
   const pane = about3.document.getElementById("messagePane");
@@ -143,8 +145,9 @@ export function requestEmbed(args: unknown[]): boolean {
 
 function onComposeLoaded(win: ChromeWindow): void {
   addDockStyles(win);
+  tagOptions(win.document);
   addDiscardButton(win);
-  addComposeTabs(win);
+  if (isOn("composeRibbon")) addComposeTabs(win);
   updateComposeOverflow(win);
   win.setTimeout(() => updateComposeOverflow(win), 300);
   win.addEventListener("resize", () => updateComposeOverflow(win));

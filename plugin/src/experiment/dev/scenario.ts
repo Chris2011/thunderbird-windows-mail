@@ -5,6 +5,7 @@
  */
 
 import { mainWindow } from "../core/env";
+import { extensionUrl } from "../core/i18n";
 import { log } from "../core/log";
 import { getString } from "../core/prefs";
 
@@ -48,7 +49,9 @@ export async function runDevScenario(): Promise<void> {
     }
     about3.displayFolder(inbox.URI);
     await wait(main, 2500);
-    if (scenario == "animate") {
+    if (scenario == "options") {
+      main.document.getElementById("tabmail").openTab("contentTab", { url: extensionUrl("options/options.html") });
+    } else if (scenario == "animate") {
       // Measures the animations: folder pane width and mini month style over time
       const pane = about3.document.getElementById("folderPane");
       about3.document.getElementById("wmToggleFolders")?.click();

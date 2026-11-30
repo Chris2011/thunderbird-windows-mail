@@ -6,7 +6,7 @@ Makes Thunderbird look and behave like the Windows 10/11 **Mail** app (including
 Everything ships as one add-on, **Windows Mail Dock**:
 
 - **Look** (option, on by default): dark blue navigation pane with "Accounts" and "Folders" sections, message cards with initials avatars grouped by date, "All / Unread" tabs, "Format / Insert / Options" tabs when writing, flat lists, underline input fields, larger font, Mail/Calendar/Contacts/Tasks/Settings as a bar at the bottom left, Calendar and Address Book in the same style, light and dark (follows Windows).
-- **Behaviour**: new message / reply / forward opens right in the reading pane instead of a separate window (with a "Discard" button), a "Close" button for opened messages, a start page with heise online / Developer / Security / Make when no message is selected (links open in the browser), split view (click a message while writing: it opens next to the draft, width adjustable), collapsible left pane (icon rail) shared by Mail, Calendar and Address Book with one common width, hideable message list, short animations (300 ms) for collapsing panes and changing the month. The bottom bar always matches the width of the left pane; what does not fit moves into a kebab menu (⋮). Toolbar buttons of the message header and the compose window never wrap, overflow goes into a ⋮ menu.
+- **Behaviour**: new message / reply / forward opens right in the reading pane instead of a separate window (with a "Discard" button), a "Close" button for opened messages, a start page with heise online / Developer / Security / Make when no message is selected (links open in the browser), split view (click a message while writing: it opens next to the draft, width adjustable), collapsible left pane (icon rail, unread counts as bubbles) shared by Mail, Calendar and Address Book with one common width, hideable message list, short animations (300 ms) for collapsing panes and changing the month. The bottom bar always matches the width of the left pane; what does not fit moves into a kebab menu (⋮). Toolbar buttons of the message header and the compose window never wrap, overflow goes into a ⋮ menu.
 
 Tested with Thunderbird 153 ESR on Windows 11.
 
@@ -39,7 +39,7 @@ Download `windows-mail-dock-<version>.xpi` from the [releases](https://github.co
 In Thunderbird open *Add-ons and Themes → gear → Install Add-on From File…* and pick the `.xpi`.
 Alternatively, with Thunderbird closed: `plugin\install.ps1 -ProfilePath "…"` puts the `.xpi` into the profile; Thunderbird asks on start whether to enable it.
 
-The look can be switched off under *Add-ons and Themes → Windows Mail Dock → Options*.
+Options (*Add-ons and Themes → Windows Mail Dock → Options*): the Windows Mail look as a whole, avatars, the sender address next to the name (off by default), "All / Unread" tabs, folder pane headings, compose tabs, animations, writing in the reading pane and the heise start page.
 While it is on, the add-on also sets Thunderbird's defaults for font size 16, spacious density, vertical layout and cards view; your own settings for these always win.
 
 Notes:

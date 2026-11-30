@@ -20,7 +20,35 @@
         "type": "function",
         "description": "Turns the bundled theme on or off and returns the new state.",
         "async": true,
-        "parameters": [{ "name": "enabled", "type": "boolean" }]
+        "parameters": [
+          {
+            "name": "enabled",
+            "type": "boolean"
+          }
+        ]
+      },
+      {
+        "name": "getOptions",
+        "type": "function",
+        "description": "Returns all options as name -> boolean.",
+        "async": true,
+        "parameters": []
+      },
+      {
+        "name": "setOption",
+        "type": "function",
+        "description": "Sets one option and returns all options.",
+        "async": true,
+        "parameters": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "boolean"
+          }
+        ]
       }
     ]
   }

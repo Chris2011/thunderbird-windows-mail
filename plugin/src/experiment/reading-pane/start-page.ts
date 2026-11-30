@@ -8,6 +8,7 @@
 import { HTML_NS } from "../core/env";
 import { log } from "../core/log";
 import { PREF, getBool, getString, setBool, setString } from "../core/prefs";
+import { isOn } from "../core/options";
 import { isComposingIn } from "../compose/state";
 
 export const SITES = [
@@ -19,6 +20,7 @@ export const SITES = [
 
 /** Makes sure the start page is enabled and points to one of the sites. */
 export function ensureStartPagePrefs(): void {
+  if (!isOn("startPage")) return;
   setBool(PREF.startPageEnabled, true);
   const current = getString(PREF.startPageUrl);
   if (!SITES.some(site => site.url == current)) setString(PREF.startPageUrl, SITES[0].url);
@@ -32,7 +34,7 @@ export function showStartIfEmpty(about3: ChromeWindow): void {
   try {
     const pane = about3.document.getElementById("messagePane");
     if (!pane?.webBrowser || isComposingIn(about3)) return;
-    if (paneIsEmpty(pane) && getBool(PREF.startPageEnabled, true)) pane.showStartPage();
+    if (paneIsEmpty(pane) && isOn("startPage") && getBool(PREF.startPageEnabled, true)) pane.showStartPage();
   } catch (e) {
     log("showStartIfEmpty", e);
   }
@@ -65,10 +67,16 @@ export function updateSiteBar(about3: ChromeWindow): void {
     const pane = doc.getElementById("messagePane");
     const bar = doc.getElementById("wmSiteBar");
     if (!pane || !bar) return;
-    bar.hidden = pane.webBrowser.hidden || isComposingIn(about3);
+    bar.hidden = pane.webBrowser.hidden || isComposingIn(about3) || !isOn("startPage");
     const current = getString(PREF.startPageUrl);
     for (const button of bar.children) button.classList.toggle("active", button.dataset.url == current);
   } catch (e) {
     log("updateSiteBar", e);
   }
+}
+
+/** Option switched off: give the start page back to Thunderbird's own setting. */
+export function resetStartPagePrefs(): void {
+  Services.prefs.clearUserPref(PREF.startPageEnabled);
+  Services.prefs.clearUserPref(PREF.startPageUrl);
 }

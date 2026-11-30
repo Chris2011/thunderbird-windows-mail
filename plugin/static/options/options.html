@@ -3,16 +3,33 @@
 <head>
   <meta charset="utf-8">
   <style>
-    body { font: message-box; font-size: 1rem; padding: 12px; color-scheme: light dark; }
-    label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
-    p { margin: 6px 0 0 28px; opacity: 0.8; }
-    #status:empty { display: none; }
+    body { font: message-box; font-size: 1rem; padding: 12px 16px; color-scheme: light dark; max-width: 640px; }
+    h2 { font-size: 1.05rem; margin: 18px 0 6px; }
+    h2:first-child { margin-top: 0; }
+    label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+    label input { margin-top: 3px; }
+    .hint { margin: 0 0 4px 28px; opacity: 0.75; font-size: 0.9rem; }
+    .hint:empty { display: none; }
+    fieldset { border: none; margin: 0; padding: 0; }
+    fieldset:disabled { opacity: 0.5; }
   </style>
 </head>
 <body>
-  <label><input type="checkbox" id="theme"> <span data-i18n="themeOption"></span></label>
-  <p data-i18n="themeOptionHint"></p>
-  <p id="status"></p>
+  <h2 data-i18n="optionsLook"></h2>
+  <label><input type="checkbox" id="theme"> <span><strong data-i18n="themeOption"></strong><br><span data-i18n="themeOptionHint"></span></span></label>
+  <p class="hint" id="status"></p>
+  <fieldset id="lookOptions">
+    <label><input type="checkbox" data-option="avatars"> <span data-i18n="optAvatars"></span></label>
+    <label><input type="checkbox" data-option="senderEmail"> <span data-i18n="optSenderEmail"></span></label>
+    <label><input type="checkbox" data-option="listTabs"> <span data-i18n="optListTabs"></span></label>
+    <label><input type="checkbox" data-option="folderSections"> <span data-i18n="optFolderSections"></span></label>
+    <label><input type="checkbox" data-option="composeRibbon"> <span data-i18n="optComposeRibbon"></span></label>
+    <label><input type="checkbox" data-option="animations"> <span data-i18n="optAnimations"></span></label>
+  </fieldset>
+
+  <h2 data-i18n="optionsBehaviour"></h2>
+  <label><input type="checkbox" data-option="composeInPane"> <span data-i18n="optComposeInPane"></span></label>
+  <label><input type="checkbox" data-option="startPage"> <span data-i18n="optStartPage"></span></label>
   <script src="options.js"></script>
 </body>
 </html>

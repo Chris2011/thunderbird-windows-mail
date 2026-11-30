@@ -7,6 +7,8 @@ import { allTabs, isMailTab } from "../core/env";
 import { addDockStyles } from "../core/styles";
 import { t } from "../core/i18n";
 import { patchCards } from "../message-list/cards";
+import { tagOptions } from "../core/options";
+import { getEmbed } from "../compose/state";
 import { ensureListTabs } from "../message-list/tabs";
 import { isComposingIn } from "../compose/state";
 import { addMailToggles, applyAllSidebars, applyMailState } from "../sidebar/collapse";
@@ -50,11 +52,13 @@ function patchPane(about3: ChromeWindow): void {
 /** Runs periodically: patches new mail tabs and keeps all panes in sync. */
 export function patchAllPanes(): void {
   applyAllSidebars();
+  tagOptions(getEmbed()?.win?.document);
   for (const tab of allTabs()) {
     const about3 = tab.chromeBrowser?.contentWindow;
     if (isMailTab(tab) && about3?.document.readyState == "complete") {
       patchPane(about3);
       applyMailState(about3);
+      tagOptions(about3.document);
       ensureListTabs(about3);
       const pane = about3.document.getElementById("messagePane");
       if (pane) ensureMessageCloseButton(about3, pane);

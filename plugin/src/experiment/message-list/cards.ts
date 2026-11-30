@@ -4,6 +4,7 @@
  */
 
 import { log } from "../core/log";
+import { isOn } from "../core/options";
 
 const COLORS = ["#0078D4", "#8764B8", "#038387", "#CA5010", "#498205", "#C239B3", "#4F6BED", "#986F0B"];
 
@@ -35,6 +36,25 @@ function decorate(card: any): void {
   const sender = card.senderLine?.textContent ?? "";
   avatar.textContent = initials(sender);
   avatar.style.backgroundColor = colorFor(sender);
+  if (isOn("senderEmail")) addSenderEmail(card, sender);
+}
+
+/** Optional: the sender's address after the name (fillRow resets the line each time). */
+function addSenderEmail(card: any, sender: string): void {
+  if (!card.senderLine || sender.includes("@")) return;
+  const author: string = card.view?.getMsgHdrAt?.(card._index)?.mime2DecodedAuthor ?? "";
+  const email = author.match(/<([^>]+)>/)?.[1] ?? (author.includes("@") ? author.trim() : "");
+  if (!email) return;
+  const span = card.ownerDocument.createElement("span");
+  span.className = "wm-sender-email";
+  span.textContent = email;
+  card.senderLine.append(" ", span);
+  card.senderLine.title = `${sender} <${email}>`;
+}
+
+/** Re-renders the message lists, e.g. after an option changed. */
+export function refreshCards(about3: ChromeWindow | null | undefined): void {
+  about3?.threadTree?.invalidate?.();
 }
 
 /** Wraps thread-card.fillRow once per about:3pane window. */

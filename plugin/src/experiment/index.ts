@@ -11,14 +11,16 @@ import { hideUnifinderOnce } from "./calendar/unifinder";
 import { removeEmbed } from "./compose/embed";
 import { startIntercept, stopIntercept } from "./compose/intercept";
 import { patchComposeService, unpatchComposeService } from "./compose/service";
-import { createTimer, currentAbout3, mainWindow } from "./core/env";
+import { allTabs, createTimer, currentAbout3, isMailTab, mainWindow } from "./core/env";
+import { allOptions, setOption } from "./core/options";
+import { refreshCards } from "./message-list/cards";
 import { initI18n } from "./core/i18n";
 import { applyTheme, removeTheme, setThemeEnabled, themeState } from "./core/theme";
 import { guarded, log } from "./core/log";
 import { runDevScenario } from "./dev/scenario";
 import { updateHeaderOverflow } from "./message-header/overflow";
 import { patchAllPanes } from "./reading-pane/pane";
-import { ensureStartPagePrefs } from "./reading-pane/start-page";
+import { ensureStartPagePrefs, resetStartPagePrefs, showStartIfEmpty } from "./reading-pane/start-page";
 import { syncSidebarWidth } from "./sidebar/width";
 import { cleanupSpacesBar, updateSpacesBar } from "./spaces/bar";
 
@@ -64,6 +66,23 @@ function stop(): void {
   guarded("removeTheme", removeTheme);
 }
 
+/** Applies a changed option right away where CSS alone is not enough. */
+function changeOption(name: string, value: boolean): void {
+  setOption(name, value);
+  if (name == "startPage") (value ? ensureStartPagePrefs : resetStartPagePrefs)();
+  for (const tab of allTabs()) {
+    const about3 = isMailTab(tab) ? tab.chromeBrowser?.contentWindow : null;
+    if (!about3) continue;
+    if (name == "senderEmail") refreshCards(about3);
+    if (name == "startPage") {
+      const pane = about3.document.getElementById("messagePane");
+      if (!value && pane && !pane.webBrowser?.hidden) pane.clearWebPage?.();
+      showStartIfEmpty(about3);
+    }
+  }
+  patchAllPanes();
+}
+
 (globalThis as any).composeDock = class extends ExtensionCommon.ExtensionAPI {
   onShutdown(isAppShutdown: boolean) {
     if (!isAppShutdown) stop();
@@ -81,6 +100,13 @@ function stop(): void {
         },
         async setThemeEnabled(enabled: boolean) {
           return setThemeEnabled(enabled);
+        },
+        async getOptions() {
+          return allOptions();
+        },
+        async setOption(name: string, value: boolean) {
+          changeOption(name, value);
+          return allOptions();
         },
       },
     };

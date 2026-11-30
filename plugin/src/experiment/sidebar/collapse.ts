@@ -8,6 +8,7 @@ import { t } from "../core/i18n";
 import { log } from "../core/log";
 import { PREF, getBool, setBool } from "../core/prefs";
 import { addDockStyles } from "../core/styles";
+import { tagOptions } from "../core/options";
 import { resetBarCache } from "../spaces/bar";
 import { resetWidthSync } from "./width";
 
@@ -98,6 +99,7 @@ function applyCalendarState(main: ChromeWindow): void {
     const side = doc.getElementById("calSidebar");
     if (!side) return;
     addDockStyles(main);
+    tagOptions(doc);
     let button = doc.getElementById("wmToggleCalSidebar");
     if (!button) {
       button = makeToggle(doc, "wmToggleCalSidebar", GLYPH_HAMBURGER, toggleSidebar);
@@ -117,6 +119,7 @@ function applyAddressBookState(abWin: ChromeWindow): void {
     const header = doc.getElementById("booksPaneHeaderBar");
     if (!header || doc.readyState != "complete") return;
     addDockStyles(abWin);
+    tagOptions(doc);
     let button = doc.getElementById("wmToggleBooks");
     if (!button) {
       button = makeToggle(doc, "wmToggleBooks", GLYPH_HAMBURGER, toggleSidebar);
