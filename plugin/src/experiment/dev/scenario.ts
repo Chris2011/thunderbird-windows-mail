@@ -49,7 +49,11 @@ export async function runDevScenario(): Promise<void> {
     }
     about3.displayFolder(inbox.URI);
     await wait(main, 2500);
-    if (scenario == "options") {
+    if (scenario == "bubbles") {
+      // Large unread counts for the collapsed-rail bubbles (display only)
+      const rows = [...about3.document.querySelectorAll("#folderTree li")].filter((r: any) => "unreadCount" in r);
+      [39, 150, 1234].forEach((n, i) => rows[i + 2] && ((rows[i + 2] as any).unreadCount = n));
+    } else if (scenario == "options") {
       main.document.getElementById("tabmail").openTab("contentTab", { url: extensionUrl("options/options.html") });
     } else if (scenario == "animate") {
       // Measures the animations: folder pane width and mini month style over time

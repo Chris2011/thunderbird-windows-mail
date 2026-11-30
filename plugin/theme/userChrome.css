@@ -290,7 +290,7 @@ body[wm-sidebar-collapsed] #folderTree li > .container {
 
 /* collapsed folder pane (add-on icon rail): small bubble on the icon */
 body[wm-sidebar-collapsed] #folderTree .unread-count {
-  padding: 0 5px !important;
+  padding: 0 4px !important;
   min-width: 18px !important;
   font-size: 0.7rem !important;
   line-height: 18px !important;

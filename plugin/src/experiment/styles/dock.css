@@ -91,14 +91,17 @@ body[wm-sidebar-collapsed] #wmToggleThreads { order: -1 !important; }
 body[wm-sidebar-collapsed] #folderPaneWriteMessage { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; }
 body[wm-sidebar-collapsed] #folderTree :is(.name, .total-count, .folder-size, .twisty, .mode-container) { display: none !important; }
 body[wm-sidebar-collapsed] #folderTree li > .container { position: relative; justify-content: center !important; padding-inline: 0 !important; margin-inline: 0 !important; }
-/* unread count as a small bubble on the folder icon */
-body[wm-sidebar-collapsed] #folderTree .unread-count:empty { display: none !important; }
+/* unread count as a small bubble on the folder icon: anchored to the rail's
+   right edge, so longer numbers (100+) grow over the icon instead of being cut */
+body[wm-sidebar-collapsed] #folderTree :is(li, .container) { overflow: visible !important; }
+body[wm-sidebar-collapsed] #folderTree .unread-count:empty,
+body[wm-sidebar-collapsed] #folderTree .new-icon { display: none !important; }
 body[wm-sidebar-collapsed] #folderTree .unread-count {
   position: absolute;
-  top: 2px;
-  inset-inline-start: calc(50% + 2px);
+  top: 1px;
+  inset-inline-end: 3px;
   min-width: 18px;
-  padding: 0 5px;
+  padding: 0 4px;
   font-size: 0.7rem;
   line-height: 18px;
   text-align: center;
