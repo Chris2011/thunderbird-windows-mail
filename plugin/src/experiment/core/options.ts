@@ -8,7 +8,7 @@ import { getBool, setBool } from "./prefs";
 
 export const OPTIONS = {
   avatars: { pref: "extensions.wm-dock.avatars", default: true },
-  senderEmail: { pref: "extensions.wm-dock.senderEmail", default: false },
+  senderEmail: { pref: "extensions.wm-dock.senderEmail", default: true },
   listTabs: { pref: "extensions.wm-dock.listTabs", default: true },
   folderSections: { pref: "extensions.wm-dock.folderSections", default: true },
   composeRibbon: { pref: "extensions.wm-dock.composeRibbon", default: true },

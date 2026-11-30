@@ -168,6 +168,7 @@ body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
 
 /* Option "sender address": shown after the name in the message list */
 .wm-sender-email {
+  color: var(--wm-text-2, GrayText);
+  font-size: 0.85em;
   font-weight: normal;
-  opacity: 0.75;
 }

@@ -33,23 +33,34 @@ function decorate(card: any): void {
     avatar.setAttribute("aria-hidden", "true");
     column.prepend(avatar);
   }
-  const sender = card.senderLine?.textContent ?? "";
-  avatar.textContent = initials(sender);
-  avatar.style.backgroundColor = colorFor(sender);
-  if (isOn("senderEmail")) addSenderEmail(card, sender);
+  const { name, email } = splitSender(card.senderLine?.textContent ?? "");
+  avatar.textContent = initials(name);
+  avatar.style.backgroundColor = colorFor(name);
+  showSender(card, name, email);
 }
 
-/** Optional: the sender's address after the name (fillRow resets the line each time). */
-function addSenderEmail(card: any, sender: string): void {
-  if (!card.senderLine || sender.includes("@")) return;
-  const author: string = card.view?.getMsgHdrAt?.(card._index)?.mime2DecodedAuthor ?? "";
-  const email = author.match(/<([^>]+)>/)?.[1] ?? (author.includes("@") ? author.trim() : "");
-  if (!email) return;
+/** "Name <a@b.c>" -> name + address; a bare address stays the name. */
+export function splitSender(text: string): { name: string; email: string } {
+  const match = text.match(/^\s*"?(.*?)"?\s*<([^>]+)>\s*$/);
+  if (match && match[1]) return { name: match[1], email: match[2] };
+  return { name: text.trim(), email: match?.[2] ?? "" };
+}
+
+/** Name only (like Windows Mail); the address follows when the option is on. */
+function showSender(card: any, name: string, email: string): void {
+  const line = card.senderLine;
+  if (!line || !name) return;
+  if (!email && !name.includes("@")) {
+    const author: string = card.view?.getMsgHdrAt?.(card._index)?.mime2DecodedAuthor ?? "";
+    email = splitSender(author).email;
+  }
+  line.textContent = name;
+  line.title = email ? `${name} <${email}>` : name;
+  if (!email || !isOn("senderEmail")) return;
   const span = card.ownerDocument.createElement("span");
   span.className = "wm-sender-email";
   span.textContent = email;
-  card.senderLine.append(" ", span);
-  card.senderLine.title = `${sender} <${email}>`;
+  line.append(" ", span);
 }
 
 /** Re-renders the message lists, e.g. after an option changed. */

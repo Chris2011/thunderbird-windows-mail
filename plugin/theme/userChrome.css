@@ -789,9 +789,14 @@ global-search-bar:focus-within {
 /* "new" dot as a small badge on the avatar instead of a line of its own */
 #threadTree .card-layout:not([data-properties~="dummy"]) .read-status {
   position: absolute !important;
-  top: calc(50% + 8px) !important;
-  inset-inline-start: 24px !important;
+  top: calc(50% + 6px) !important;
+  inset-inline-start: 22px !important;
   margin: 0 !important;
+}
+
+/* Thunderbird clips overflowing card columns; the badge sits on the avatar's edge */
+#threadTree .card-layout:not([data-properties~="dummy"]) .thread-card-column:first-child {
+  overflow: visible !important;
 }
 
 #threadTree .card-layout[data-properties~="dummy"] .wm-avatar {

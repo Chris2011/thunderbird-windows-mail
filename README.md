@@ -39,7 +39,7 @@ Download `windows-mail-dock-<version>.xpi` from the [releases](https://github.co
 In Thunderbird open *Add-ons and Themes → gear → Install Add-on From File…* and pick the `.xpi`.
 Alternatively, with Thunderbird closed: `plugin\install.ps1 -ProfilePath "…"` puts the `.xpi` into the profile; Thunderbird asks on start whether to enable it.
 
-Options (*Add-ons and Themes → Windows Mail Dock → Options*): the Windows Mail look as a whole, avatars, the sender address next to the name (off by default), "All / Unread" tabs, folder pane headings, compose tabs, animations, writing in the reading pane and the heise start page.
+Options (*Add-ons and Themes → Windows Mail Dock → Options*): the Windows Mail look as a whole, avatars, the sender address next to the name, "All / Unread" tabs, folder pane headings, compose tabs, animations, writing in the reading pane and the heise start page.
 While it is on, the add-on also sets Thunderbird's defaults for font size 16, spacious density, vertical layout and cards view; your own settings for these always win.
 
 Notes:
