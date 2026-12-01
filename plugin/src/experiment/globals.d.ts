@@ -12,6 +12,8 @@ declare const Cc: any;
 declare const Ci: any;
 declare const Components: any;
 declare const ChromeUtils: any;
+declare const IOUtils: any;
+declare const PathUtils: any;
 
 /** Injected by the build: true for the development build only. */
 declare const __DEV__: boolean;

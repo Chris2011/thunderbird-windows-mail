@@ -28,3 +28,28 @@ themeToggle.addEventListener("change", () => browser.composeDock.setThemeEnabled
 for (const input of optionInputs) {
   input.addEventListener("change", () => browser.composeDock.setOption(input.dataset.option!, input.checked).then(showOptions));
 }
+
+// Background picture of the side panes
+const imageFile = document.getElementById("imageFile") as HTMLInputElement;
+const imageStatus = document.getElementById("imageStatus")!;
+const imageRemove = document.getElementById("imageRemove") as HTMLButtonElement;
+
+function showImage(url: string): void {
+  imageStatus.textContent = browser.i18n.getMessage(url ? "optSidebarImageSet" : "optSidebarImageNone");
+  imageRemove.disabled = !url;
+}
+
+browser.composeDock.getSidebarImage().then(showImage);
+document.getElementById("imageChoose")!.addEventListener("click", () => imageFile.click());
+imageRemove.addEventListener("click", () => browser.composeDock.setSidebarImage("").then(showImage));
+imageFile.addEventListener("change", () => {
+  const file = imageFile.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () =>
+    browser.composeDock
+      .setSidebarImage(String(reader.result))
+      .then(showImage, (e: Error) => (imageStatus.textContent = e.message));
+  reader.readAsDataURL(file);
+  imageFile.value = "";
+});

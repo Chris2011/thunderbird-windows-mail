@@ -49,6 +49,26 @@
             "type": "boolean"
           }
         ]
+      },
+      {
+        "name": "getSidebarImage",
+        "type": "function",
+        "description": "Returns the file URL of the side pane picture or an empty string.",
+        "async": true,
+        "parameters": []
+      },
+      {
+        "name": "setSidebarImage",
+        "type": "function",
+        "description": "Stores a picture (data URL) for the side panes, or removes it (null).",
+        "async": true,
+        "parameters": [
+          {
+            "name": "dataUrl",
+            "type": "string",
+            "optional": true
+          }
+        ]
       }
     ]
   }

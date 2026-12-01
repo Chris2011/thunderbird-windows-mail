@@ -915,3 +915,22 @@ body[wm-sidebar-collapsed] #folderTree ul::before {
 :root[wm-off~="avatars"] #threadTree .card-layout:not([data-properties~="dummy"]) .read-status {
   position: static !important;
 }
+
+/* optional background picture of the side panes (add-on options), darkened for readable text */
+:root[wm-nav-image] :is(#folderPane, #calSidebar) {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--wm-nav) 55%, transparent), color-mix(in srgb, var(--wm-nav) 55%, transparent)),
+    var(--wm-nav-image) !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+
+/* parts drawn on top of the pane let the picture through */
+:root[wm-nav-image] :is(#folderPaneHeaderBar, #folderTree) {
+  background: transparent !important;
+}
+
+/* the bottom bar sits over the status bar, so it becomes a darker strip (like Windows Mail) */
+:root[wm-nav-image] #spacesToolbar.spaces-toolbar {
+  background: color-mix(in srgb, var(--wm-nav) 70%, black) !important;
+}

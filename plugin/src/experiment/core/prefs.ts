@@ -7,6 +7,7 @@ export const PREF = {
   sidebarCollapsed: "extensions.wm-dock.foldersCollapsed",
   threadsCollapsed: "extensions.wm-dock.threadsCollapsed",
   sidebarWidth: "extensions.wm-dock.sidebarWidth",
+  sidebarImage: "extensions.wm-dock.sidebarImage",
   splitRatio: "extensions.wm-dock.splitRatio",
   themeEnabled: "extensions.wm-dock.theme",
   unifinderHidden: "extensions.wm-dock.unifinderHidden",

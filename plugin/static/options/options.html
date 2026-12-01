@@ -12,6 +12,7 @@
     .hint:empty { display: none; }
     fieldset { border: none; margin: 0; padding: 0; }
     fieldset:disabled { opacity: 0.5; }
+    .image-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 0 0 28px; }
   </style>
 </head>
 <body>
@@ -25,6 +26,13 @@
     <label><input type="checkbox" data-option="folderSections"> <span data-i18n="optFolderSections"></span></label>
     <label><input type="checkbox" data-option="composeRibbon"> <span data-i18n="optComposeRibbon"></span></label>
     <label><input type="checkbox" data-option="animations"> <span data-i18n="optAnimations"></span></label>
+    <div class="image-row">
+      <span data-i18n="optSidebarImage"></span>
+      <button type="button" id="imageChoose" data-i18n="optSidebarImageChoose"></button>
+      <button type="button" id="imageRemove" data-i18n="optSidebarImageRemove"></button>
+      <input type="file" id="imageFile" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+    </div>
+    <p class="hint" id="imageStatus"></p>
   </fieldset>
 
   <h2 data-i18n="optionsBehaviour"></h2>

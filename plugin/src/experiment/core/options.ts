@@ -4,7 +4,7 @@
  * document root, which lists the options that are switched off.
  */
 
-import { getBool, setBool } from "./prefs";
+import { PREF, getBool, getString, setBool } from "./prefs";
 
 export const OPTIONS = {
   avatars: { pref: "extensions.wm-dock.avatars", default: true },
@@ -36,4 +36,12 @@ export function tagOptions(doc: Document | null | undefined): void {
   if (!root) return;
   const off = (Object.keys(OPTIONS) as OptionName[]).filter(name => !isOn(name)).join(" ");
   if (root.getAttribute("wm-off") != off) root.setAttribute("wm-off", off);
+  // Background picture of the side panes (drawn by the theme)
+  const image = getString(PREF.sidebarImage);
+  const value = image ? `url("${image}")` : "";
+  if (root.style.getPropertyValue("--wm-nav-image") != value) {
+    if (value) root.style.setProperty("--wm-nav-image", value);
+    else root.style.removeProperty("--wm-nav-image");
+    root.toggleAttribute("wm-nav-image", !!value);
+  }
 }

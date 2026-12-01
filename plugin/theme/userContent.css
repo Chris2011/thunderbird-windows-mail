@@ -155,4 +155,17 @@
   #searchInput:focus-within {
     border-bottom: 2px solid var(--wm-accent-text) !important;
   }
+
+  /* optional background picture (add-on options), darkened for readable text */
+  :root[wm-nav-image] #booksPane {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--wm-nav) 55%, transparent), color-mix(in srgb, var(--wm-nav) 55%, transparent)),
+      var(--wm-nav-image) !important;
+    background-size: cover !important;
+    background-position: center !important;
+  }
+
+  :root[wm-nav-image] :is(#booksPaneHeaderBar, .books-pane-bottom, #books) {
+    background: transparent !important;
+  }
 }

@@ -8,6 +8,8 @@ declare const browser: {
     getThemeState(): Promise<ThemeState>;
     setThemeEnabled(enabled: boolean): Promise<ThemeState>;
     getOptions(): Promise<Record<string, boolean>>;
+    getSidebarImage(): Promise<string>;
+    setSidebarImage(dataUrl: string): Promise<string>; // "" removes the picture
     setOption(name: string, value: boolean): Promise<Record<string, boolean>>;
   };
   i18n: { getMessage(name: string): string };

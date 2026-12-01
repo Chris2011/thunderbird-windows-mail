@@ -6,7 +6,9 @@
  * global object.
  */
 
+import { preferMonthView } from "./calendar/default-view";
 import { installMonthSlide } from "./calendar/month-slide";
+import { setSidebarImage, sidebarImageUrl } from "./core/sidebar-image";
 import { hideUnifinderOnce } from "./calendar/unifinder";
 import { removeEmbed } from "./compose/embed";
 import { startIntercept, stopIntercept } from "./compose/intercept";
@@ -36,6 +38,7 @@ function layoutTick(): void {
   guarded("updateHeaderOverflow", () => updateHeaderOverflow(currentAbout3()));
   guarded("updateSpacesBar", updateSpacesBar);
   guarded("installMonthSlide", () => installMonthSlide(mainWindow()));
+  if (themeState() != "off") guarded("preferMonthView", preferMonthView);
   if (themeState() != "off") guarded("hideUnifinderOnce", hideUnifinderOnce);
 }
 
@@ -100,6 +103,14 @@ function changeOption(name: string, value: boolean): void {
         },
         async setThemeEnabled(enabled: boolean) {
           return setThemeEnabled(enabled);
+        },
+        async getSidebarImage() {
+          return sidebarImageUrl();
+        },
+        async setSidebarImage(dataUrl: string | null) {
+          const url = await setSidebarImage(dataUrl);
+          patchAllPanes();
+          return url;
         },
         async getOptions() {
           return allOptions();

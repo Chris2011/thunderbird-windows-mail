@@ -45,14 +45,16 @@ theme/         the look: userChrome.css, userContent.css (single source, bundled
 src/background.ts                 starts the experiment API
 src/options.ts                    options page (look and single options, see core/options.ts)
 src/experiment/index.ts           experiment entry: start/stop, timers
-  core/        environment helpers, prefs, i18n, log, stylesheets (add-on CSS, bundled theme)
+  core/        environment helpers, prefs, options, i18n, log, stylesheets (add-on CSS, bundled theme),
+               side pane background picture (stored in <profile>/wm-dock/)
   compose/     embedding messengercompose.xhtml into the reading pane, compose service wrapper,
                window interception fallback, Discard button, compose toolbar overflow,
                "Format / Insert / Options" ribbon tabs
   reading-pane/ pane patching, start page and site bar, split view, Close button
   message-header/ header toolbar overflow into the "More" menu
   message-list/ initials avatars on the cards, "All / Unread" tabs
-  calendar/    hides the event search list once (not part of Windows Calendar), month slide animation
+  calendar/    month view by default, hides the event search list once (not part of Windows Calendar),
+               month slide animation
   sidebar/     collapsible left pane (icon rail) and shared width for Mail, Calendar, Address Book
   spaces/      bottom spaces bar width and kebab menu
   ui/          generic toolbar overflow

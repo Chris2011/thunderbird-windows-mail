@@ -7,6 +7,7 @@
 import { mainWindow } from "../core/env";
 import { extensionUrl } from "../core/i18n";
 import { log } from "../core/log";
+import { setSidebarImage } from "../core/sidebar-image";
 import { getString } from "../core/prefs";
 
 const PREF_SCENARIO = "extensions.wm-dock.devScenario";
@@ -40,6 +41,13 @@ export async function runDevScenario(): Promise<void> {
   const main = mainWindow();
   try {
     await wait(main, 8000);
+    if (scenario == "image") {
+      // Same path as the options page: data URL -> setSidebarImage
+      const bytes: Uint8Array = await IOUtils.read(getString("extensions.wm-dock.devImage"));
+      const base64 = ChromeUtils.base64URLEncode(bytes, { pad: true }).replace(/-/g, "+").replace(/_/g, "/");
+      log("image set", await setSidebarImage(`data:image/png;base64,${base64}`));
+      return;
+    }
     const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
     const inbox = MailServices.accounts.defaultAccount.incomingServer.rootFolder.getFolderWithFlags(Ci.nsMsgFolderFlags.Inbox);
     let about3 = main.document.getElementById("tabmail").currentAbout3Pane;
