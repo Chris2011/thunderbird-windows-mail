@@ -940,7 +940,7 @@ body[wm-sidebar-collapsed] #folderTree ul::before {
 #threadTree .card-layout[data-properties~="dummy"] .card-container {
   display: flex !important;
   align-items: flex-end !important;
-  padding: 0 0 4px !important;
+  padding: 0 0 2px !important;
   background: transparent !important;
   border-bottom: none !important;
 }
@@ -953,20 +953,40 @@ body[wm-sidebar-collapsed] #folderTree ul::before {
   grid-template: "subject sort button" auto / auto 1fr auto !important;
   align-items: center !important;
   column-gap: 10px !important;
-  padding: 4px 8px 4px 12px !important;
+  min-block-size: 52px !important;
+  padding: 0 6px 0 14px !important;
   border-radius: 4px !important;
   background-color: color-mix(in srgb, var(--wm-accent) 12%, var(--wm-bg)) !important;
 }
 
+/* bigger collapse arrow, easier to hit */
+#threadTree .card-layout[data-properties~="dummy"] button.twisty {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-inline-size: 36px !important;
+  min-block-size: 36px !important;
+  border-radius: 4px !important;
+}
+
+#threadTree .card-layout[data-properties~="dummy"] button.twisty img {
+  inline-size: 18px !important;
+  block-size: 18px !important;
+}
+
+#threadTree .card-layout[data-properties~="dummy"] button.twisty:hover {
+  background-color: color-mix(in srgb, var(--wm-accent) 20%, transparent) !important;
+}
+
 #threadTree .card-layout[data-properties~="dummy"] .subject {
   color: var(--wm-accent-text) !important;
-  font-size: 0.9rem !important;
+  font-size: 1.05rem !important;
   font-weight: 600 !important;
 }
 
 #threadTree .card-layout[data-properties~="dummy"] .sort-header-details {
   color: var(--wm-text-2) !important;
-  font-size: 0.8rem !important;
+  font-size: 0.9rem !important;
   font-weight: 400 !important;
 }
 
