@@ -934,3 +934,42 @@ body[wm-sidebar-collapsed] #folderTree ul::before {
 :root[wm-nav-image] #spacesToolbar.spaces-toolbar {
   background: color-mix(in srgb, var(--wm-nav) 70%, black) !important;
 }
+
+/* date group headers ("Today", "Last 7 Days", ...): one line, tinted strip that stands out.
+   Thunderbird gives every row the same height, so the strip sits at the bottom with room above. */
+#threadTree .card-layout[data-properties~="dummy"] .card-container {
+  display: flex !important;
+  align-items: flex-end !important;
+  padding: 0 0 4px !important;
+  background: transparent !important;
+  border-bottom: none !important;
+}
+
+#threadTree .card-layout[data-properties~="dummy"] .thread-card-column {
+  flex: 1 !important;
+}
+
+#threadTree .card-layout[data-properties~="dummy"] .thread-card-dynamic-row {
+  grid-template: "subject sort button" auto / auto 1fr auto !important;
+  align-items: center !important;
+  column-gap: 10px !important;
+  padding: 4px 8px 4px 12px !important;
+  border-radius: 4px !important;
+  background-color: color-mix(in srgb, var(--wm-accent) 12%, var(--wm-bg)) !important;
+}
+
+#threadTree .card-layout[data-properties~="dummy"] .subject {
+  color: var(--wm-accent-text) !important;
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+}
+
+#threadTree .card-layout[data-properties~="dummy"] .sort-header-details {
+  color: var(--wm-text-2) !important;
+  font-size: 0.8rem !important;
+  font-weight: 400 !important;
+}
+
+#threadTree .card-layout[data-properties~="dummy"].selected .thread-card-dynamic-row {
+  background-color: var(--wm-selected) !important;
+}
