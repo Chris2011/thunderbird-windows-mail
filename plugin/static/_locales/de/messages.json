@@ -39,6 +39,7 @@
   "optLinks": { "message": "Links auf diesen Seiten öffnen" },
   "optLinksBrowser": { "message": "im Standardbrowser" },
   "optLinksPane": { "message": "in Thunderbird (mit Zurück-Knopf)" },
+  "optGroupByDate": { "message": "Mail-Liste nach Datum gruppieren (Heute, Gestern, Letzte 7 Tage, …; Gruppen einklappbar)" },
   "close": { "message": "Schließen" },
   "closeMessageTooltip": { "message": "Mail schließen" },
   "more": { "message": "Mehr" },

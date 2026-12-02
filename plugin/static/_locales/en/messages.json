@@ -39,6 +39,7 @@
   "optLinks": { "message": "Links on these pages open" },
   "optLinksBrowser": { "message": "in the default browser" },
   "optLinksPane": { "message": "in Thunderbird (with a back button)" },
+  "optGroupByDate": { "message": "Group the message list by date (Today, Yesterday, Last 7 Days, ...; groups can be collapsed)" },
   "close": { "message": "Close" },
   "closeMessageTooltip": { "message": "Close message" },
   "more": { "message": "More" },
