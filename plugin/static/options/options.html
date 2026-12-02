@@ -14,6 +14,11 @@
     .hint:empty { display: none; }
     fieldset { border: none; margin: 0; padding: 0; }
     fieldset:disabled { opacity: 0.5; }
+    .indent { padding-left: 28px; }
+    .sub { font-weight: 600; margin: 10px 0 4px; }
+    .site { display: flex; gap: 6px; margin: 4px 0; }
+    .site input { flex: 1; min-width: 0; font: inherit; padding: 3px 6px; }
+    .indent .hint { margin-left: 0; }
     .image-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 0 0 28px; }
   </style>
 </head>
@@ -40,6 +45,15 @@
   <h2 data-i18n="optionsBehaviour"></h2>
   <label><input type="checkbox" data-option="composeInPane"> <span data-i18n="optComposeInPane"></span></label>
   <label><input type="checkbox" data-option="startPage"> <span data-i18n="optStartPage"></span></label>
+  <fieldset id="startPageOptions" class="indent">
+    <div class="sub" data-i18n="optSites"></div>
+    <div id="sites"></div>
+    <button type="button" id="siteAdd">+ <span data-i18n="optSitesAdd"></span></button>
+    <p class="hint" data-i18n="optSitesHint"></p>
+    <div class="sub" data-i18n="optLinks"></div>
+    <label><input type="radio" name="links" value="browser"> <span data-i18n="optLinksBrowser"></span></label>
+    <label><input type="radio" name="links" value="pane"> <span data-i18n="optLinksPane"></span></label>
+  </fieldset>
   <script src="options.js"></script>
 </body>
 </html>

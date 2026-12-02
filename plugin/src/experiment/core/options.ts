@@ -14,6 +14,7 @@ export const OPTIONS = {
   composeRibbon: { pref: "extensions.wm-dock.composeRibbon", default: true },
   composeInPane: { pref: "extensions.wm-dock.composeInPane", default: true },
   startPage: { pref: "extensions.wm-dock.startPage", default: true },
+  linksInPane: { pref: "extensions.wm-dock.linksInPane", default: false },
   animations: { pref: "extensions.wm-dock.animations", default: true },
 } as const;
 

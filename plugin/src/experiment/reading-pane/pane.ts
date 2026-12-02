@@ -61,7 +61,11 @@ export function patchAllPanes(): void {
       tagOptions(about3.document);
       ensureListTabs(about3);
       const pane = about3.document.getElementById("messagePane");
-      if (pane) ensureMessageCloseButton(about3, pane);
+      if (pane) {
+        ensureMessageCloseButton(about3, pane);
+        addSiteBar(about3, pane); // rebuilds the bar when the site list changed
+        updateSiteBar(about3); // back button state after navigating
+      }
     }
   }
 }

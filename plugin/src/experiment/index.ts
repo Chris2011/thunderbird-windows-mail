@@ -22,7 +22,7 @@ import { guarded, log } from "./core/log";
 import { runDevScenario } from "./dev/scenario";
 import { updateHeaderOverflow } from "./message-header/overflow";
 import { patchAllPanes } from "./reading-pane/pane";
-import { ensureStartPagePrefs, resetStartPagePrefs, showStartIfEmpty } from "./reading-pane/start-page";
+import { ensureStartPagePrefs, patchLinkHandler, resetStartPagePrefs, setSites, showStartIfEmpty, sites, unpatchLinkHandler } from "./reading-pane/start-page";
 import { syncSidebarWidth } from "./sidebar/width";
 import { cleanupSpacesBar, updateSpacesBar } from "./spaces/bar";
 
@@ -48,6 +48,7 @@ function start(): void {
   guarded("applyTheme", applyTheme);
   ensureStartPagePrefs();
   startIntercept();
+  guarded("patchLinkHandler", patchLinkHandler);
   guarded("patchComposeService", patchComposeService);
   patchAllPanes();
   paneTimer = createTimer(() => guarded("patchAllPanes", patchAllPanes), 1000);
@@ -60,6 +61,7 @@ function stop(): void {
   if (!started) return;
   started = false;
   stopIntercept();
+  guarded("unpatchLinkHandler", unpatchLinkHandler);
   guarded("unpatchComposeService", unpatchComposeService);
   paneTimer?.cancel();
   layoutTimer?.cancel();
@@ -111,6 +113,14 @@ function changeOption(name: string, value: boolean): void {
           const url = await setSidebarImage(dataUrl);
           patchAllPanes();
           return url;
+        },
+        async getSites() {
+          return sites();
+        },
+        async setSites(list: string[]) {
+          const result = setSites(list);
+          patchAllPanes();
+          return result;
         },
         async getOptions() {
           return allOptions();

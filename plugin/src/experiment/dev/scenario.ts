@@ -57,7 +57,15 @@ export async function runDevScenario(): Promise<void> {
     }
     about3.displayFolder(inbox.URI);
     await wait(main, 2500);
-    if (scenario == "bubbles") {
+    if (scenario == "links") {
+      // Start page link through Thunderbird's link actor, as a click would send it
+      const pane = about3.document.getElementById("messagePane");
+      await wait(main, 4000);
+      const actor = pane.webBrowser.browsingContext.currentWindowGlobal.getActor("StrictLinkClickHandler");
+      actor.receiveMessage({ name: "openLinkExternally", data: "https://www.heise.de/newsticker/" });
+      await wait(main, 5000);
+      log("links", pane.webBrowser.currentURI.spec, "canGoBack", pane.webBrowser.canGoBack, "back hidden", about3.document.getElementById("wmSiteBack")?.hidden);
+    } else if (scenario == "bubbles") {
       // Large unread counts for the collapsed-rail bubbles (display only)
       const rows = [...about3.document.querySelectorAll("#folderTree li")].filter((r: any) => "unreadCount" in r);
       [39, 150, 1234].forEach((n, i) => rows[i + 2] && ((rows[i + 2] as any).unreadCount = n));
