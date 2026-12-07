@@ -1156,3 +1156,8 @@ body[wm-sidebar-collapsed] #folderTree ul::before {
   color: var(--item-backcolor) !important;
   font-weight: 600 !important;
 }
+
+/* Quick Filter only once: in the top toolbar, not again in the message list header */
+#threadPaneQuickFilterButton {
+  display: none !important;
+}
