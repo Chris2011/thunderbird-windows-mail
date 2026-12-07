@@ -17,6 +17,7 @@ export const OPTIONS = {
   startPage: { pref: "extensions.wm-dock.startPage", default: true },
   linksInPane: { pref: "extensions.wm-dock.linksInPane", default: false },
   animations: { pref: "extensions.wm-dock.animations", default: true },
+  windowsUi: { pref: "extensions.wm-dock.windowsUi", default: false },
 } as const;
 
 export type OptionName = keyof typeof OPTIONS;

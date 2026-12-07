@@ -8,6 +8,7 @@
 
 import { preferMonthView } from "./calendar/default-view";
 import { installMonthSlide } from "./calendar/month-slide";
+import { ensureWindowsCalendarHeader } from "./calendar/windows-header";
 import { setSidebarImage, sidebarImageUrl } from "./core/sidebar-image";
 import { hideUnifinderOnce } from "./calendar/unifinder";
 import { removeEmbed } from "./compose/embed";
@@ -38,6 +39,7 @@ function layoutTick(): void {
   guarded("updateHeaderOverflow", () => updateHeaderOverflow(currentAbout3()));
   guarded("updateSpacesBar", updateSpacesBar);
   guarded("installMonthSlide", () => installMonthSlide(mainWindow()));
+  guarded("ensureWindowsCalendarHeader", ensureWindowsCalendarHeader);
   if (themeState() != "off") guarded("preferMonthView", preferMonthView);
   if (themeState() != "off") guarded("hideUnifinderOnce", hideUnifinderOnce);
 }

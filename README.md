@@ -21,6 +21,7 @@ Demo profile with made-up data.
 | Compose in the reading pane + split view | ![Compose light](screenshots/compose-light.png) | ![Compose dark](screenshots/compose-dark.png) |
 | Collapsed pane, hidden message list | ![Compact light](screenshots/compact-light.png) | ![Compact dark](screenshots/compact-dark.png) |
 | Calendar | ![Calendar light](screenshots/calendar-light.png) | ![Calendar dark](screenshots/calendar-dark.png) |
+| Calendar with "Full Windows 10/11 Mail UI" (option) | ![Calendar Windows light](screenshots/calendar-windows-light.png) | ![Calendar Windows dark](screenshots/calendar-windows-dark.png) |
 | Contacts | ![Contacts light](screenshots/contacts-light.png) | ![Contacts dark](screenshots/contacts-dark.png) |
 | Background picture for the side panes (option) | ![Picture light](screenshots/picture-light.png) | ![Picture dark](screenshots/picture-dark.png) |
 | Options | ![Options light](screenshots/options-light.png) | ![Options dark](screenshots/options-dark.png) |
@@ -42,7 +43,7 @@ Download `windows-mail-dock-<version>.xpi` from the [releases](https://github.co
 In Thunderbird open *Add-ons and Themes → gear → Install Add-on From File…* and pick the `.xpi`.
 Alternatively, with Thunderbird closed: `plugin\install.ps1 -ProfilePath "…"` puts the `.xpi` into the profile; Thunderbird asks on start whether to enable it.
 
-Options (*Add-ons and Themes → Windows Mail Dock → Options*): the Windows Mail look as a whole, a background picture for the side panes, avatars, the sender address next to the name, grouping by date, "All / Unread" tabs, folder pane headings, compose tabs, animations, writing in the reading pane, the start page with its list of pages and where its links open.
+Options (*Add-ons and Themes → Windows Mail Dock → Options*): "Full Windows 10/11 Mail UI experience" (off by default - the default design takes the liberty of optimising a few things; switched on, the calendar looks 1:1 like Windows Calendar), the Windows Mail look as a whole, a background picture for the side panes, avatars, the sender address next to the name, grouping by date, "All / Unread" tabs, folder pane headings, compose tabs, animations, writing in the reading pane, the start page with its list of pages and where its links open.
 While it is on, the add-on also sets Thunderbird's defaults for font size 16, spacious density, vertical layout and cards view; your own settings for these always win.
 
 Notes:

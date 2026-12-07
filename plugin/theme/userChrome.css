@@ -993,3 +993,166 @@ body[wm-sidebar-collapsed] #folderTree ul::before {
 #threadTree .card-layout[data-properties~="dummy"].selected .thread-card-dynamic-row {
   background-color: var(--wm-selected) !important;
 }
+
+/* ---------- Option "Full Windows 10/11 Mail UI": calendar 1:1 like Windows Calendar ---------- */
+
+/* left pane: "+ New event" as a plain line, no button box */
+:root:not([wm-off~="windowsUi"]) #primaryButtonSidePanel {
+  justify-content: flex-start !important;
+  padding-inline: 0 !important;
+}
+
+:root:not([wm-off~="windowsUi"]) #sidePanelNewEvent {
+  inline-size: 100% !important;
+  justify-content: flex-start !important;
+  margin: 0 !important;
+  padding: 10px 16px 10px 42px !important;
+  background-position: 16px center !important;
+  text-align: start !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--wm-nav-text) !important;
+  font-weight: 400 !important;
+}
+
+:root:not([wm-off~="windowsUi"]) #sidePanelNewEvent:hover {
+  background-color: var(--wm-nav-hover) !important;
+}
+
+/* mini month: "December 2026" on the left, up/down arrows on the right, no week numbers */
+:root:not([wm-off~="windowsUi"]) #calSidebar .minimonth-header.minimonth-month-box {
+  justify-content: flex-start !important;
+  padding-inline: 8px 0 !important;
+}
+
+:root:not([wm-off~="windowsUi"]) #calSidebar .months-back-button {
+  order: 3 !important;
+  margin-inline-start: auto !important;
+  transform: rotate(90deg);
+}
+
+:root:not([wm-off~="windowsUi"]) #calSidebar .months-forward-button {
+  order: 4 !important;
+  transform: rotate(90deg);
+}
+
+:root:not([wm-off~="windowsUi"]) #calSidebar :is(.minimonth-week, .minimonth-row-header-week) {
+  display: none !important;
+}
+
+/* header: [up][down] December 2026 ............ [Today] [Month v] [...] */
+:root:not([wm-off~="windowsUi"]) #calendarViewHeader {
+  display: flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 8px 12px !important;
+}
+
+:root:not([wm-off~="windowsUi"]) #calendarViewHeader :is(.navigation-inner-box, #calendarControls, .button-group) {
+  display: contents !important;
+}
+
+:root:not([wm-off~="windowsUi"]) :is(#previousViewButton, #nextViewButton) {
+  background-color: transparent !important;
+  border: none !important;
+  transform: rotate(90deg);
+}
+
+:root:not([wm-off~="windowsUi"]) #previousViewButton { order: 1 !important; }
+:root:not([wm-off~="windowsUi"]) #nextViewButton { order: 2 !important; }
+
+:root:not([wm-off~="windowsUi"]) #intervalDescription {
+  order: 3 !important;
+  margin-inline-start: 10px !important;
+  color: var(--wm-accent-text) !important;
+  font-size: 1.6rem !important;
+  font-weight: 300 !important;
+}
+
+:root:not([wm-off~="windowsUi"]) #todayViewButton {
+  order: 5 !important;
+  margin-inline-start: auto !important;
+  inline-size: auto !important;
+  min-inline-size: max-content !important;
+  max-inline-size: none !important;
+  flex: none !important;
+  overflow: visible !important;
+  gap: 6px !important;
+  padding-inline: 32px 10px !important;
+  background-position: 8px center !important;
+  font-size: inherit !important;
+  color: var(--wm-text) !important;
+  background-color: transparent !important;
+  border: none !important;
+}
+
+:root:not([wm-off~="windowsUi"]) #todayViewButton::after {
+  content: attr(wm-label);
+}
+
+:root:not([wm-off~="windowsUi"]) :is(#calendarWeek, #viewToggle) {
+  display: none !important;
+}
+
+:root:not([wm-off~="windowsUi"]) #wmViewMenu {
+  display: inline-flex !important;
+  order: 6 !important;
+  margin-inline: 8px 0 !important;
+  padding-inline: 10px !important;
+  color: var(--wm-text) !important;
+}
+
+:root:not([wm-off~="windowsUi"]) #calendarControlBarMenu {
+  order: 7 !important;
+}
+
+/* month view: weekday names small and grey on the left, day number top left,
+   today as a blue frame, events as coloured text, no week numbers */
+:root:not([wm-off~="windowsUi"]) calendar-day-label {
+  justify-content: flex-start !important;
+  text-align: start !important;
+}
+
+:root:not([wm-off~="windowsUi"]) calendar-day-label .calendar-day-label-name {
+  text-align: start !important;
+  padding-inline-start: 6px !important;
+  color: var(--wm-text-2) !important;
+  font-size: 0.85rem !important;
+  font-weight: 400 !important;
+}
+
+:root:not([wm-off~="windowsUi"]) .calendar-month-day-box-week-label {
+  display: none !important;
+}
+
+:root:not([wm-off~="windowsUi"]) .calendar-month-day-box-dates {
+  justify-content: flex-start !important;
+}
+
+:root:not([wm-off~="windowsUi"]) .calendar-month-day-box-date-label {
+  margin-inline-start: 0 !important;
+  padding: 4px 6px !important;
+  font-size: 0.9rem !important;
+}
+
+:root:not([wm-off~="windowsUi"]) .calendar-month-day-box-date-label[relation="today"] {
+  background: transparent !important;
+  border-radius: 0 !important;
+  color: var(--wm-accent-text) !important;
+  font-weight: 700 !important;
+}
+
+:root:not([wm-off~="windowsUi"]) calendar-month-day-box[relation="today"] {
+  background-color: transparent !important;
+  outline: 2px solid var(--wm-accent) !important;
+  outline-offset: -2px !important;
+}
+
+:root:not([wm-off~="windowsUi"]) calendar-month-day-box-item.calendar-color-box:not([selected="true"]) {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--item-backcolor) !important;
+  font-weight: 600 !important;
+}

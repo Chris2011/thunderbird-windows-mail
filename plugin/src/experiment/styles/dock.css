@@ -175,3 +175,8 @@ body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
   font-size: 0.85em;
   font-weight: normal;
 }
+
+/* Calendar view drop-down: only shown by the theme with the option "Full Windows 10/11 Mail UI" */
+#wmViewMenu {
+  display: none;
+}
