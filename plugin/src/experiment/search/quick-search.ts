@@ -3,6 +3,8 @@
  * VS Code or IntelliJ: while typing, a panel below the search shows matching
  * mails, contacts and events in groups. Arrow keys pick a result, Enter opens
  * it; Enter with nothing picked runs Thunderbird's full search as before.
+ * Clicking into the empty search already shows the newest mails, frequent
+ * contacts and upcoming events.
  */
 
 import { HTML_NS, mainWindow } from "../core/env";
@@ -18,6 +20,8 @@ function modules(): any {
     lazy.MailServices = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs").MailServices;
     lazy.MailUtils = ChromeUtils.importESModule("resource:///modules/MailUtils.sys.mjs").MailUtils;
     lazy.GlodaMsgSearcher = ChromeUtils.importESModule("resource:///modules/gloda/GlodaMsgSearcher.sys.mjs").GlodaMsgSearcher;
+    lazy.Gloda = ChromeUtils.importESModule("resource:///modules/gloda/GlodaPublic.sys.mjs").Gloda;
+    lazy.GlodaConstants = ChromeUtils.importESModule("resource:///modules/gloda/GlodaConstants.sys.mjs").GlodaConstants;
     lazy.cal = ChromeUtils.importESModule("resource:///modules/calendar/calUtils.sys.mjs").cal;
   }
   return lazy;
@@ -35,52 +39,86 @@ export function matches(text: string | null | undefined, query: string): boolean
   return !!text && fold(text).includes(fold(query.trim()));
 }
 
-function contactHits(win: any, query: string): Hit[] {
-  const hits: Hit[] = [];
-  for (const dir of modules().MailServices.ab.directories) {
-    for (const card of dir.childCards) {
-      if (card.isMailList) continue;
-      const name = card.displayName || `${card.firstName} ${card.lastName}`.trim();
-      if (![name, card.primaryEmail].some(text => matches(text, query))) continue;
-      hits.push({ title: name || card.primaryEmail, detail: name ? card.primaryEmail : "", open: () => win.toAddressBook(["cmd_displayContact", card]) });
-      if (hits.length >= PER_GROUP) return hits;
-    }
-  }
-  return hits;
+function contactHit(win: any, card: any): Hit {
+  const name = card.displayName || `${card.firstName} ${card.lastName}`.trim();
+  return { title: name || card.primaryEmail, detail: name ? card.primaryEmail : "", open: () => win.toAddressBook(["cmd_displayContact", card]) };
 }
 
-async function eventHits(win: any, query: string): Promise<Hit[]> {
+function allCards(): any[] {
+  return modules().MailServices.ab.directories.flatMap((dir: any) => dir.childCards.filter((card: any) => !card.isMailList));
+}
+
+function contactHits(win: any, query: string): Hit[] {
+  const name = (card: any) => card.displayName || `${card.firstName} ${card.lastName}`;
+  return allCards()
+    .filter(card => [name(card), card.primaryEmail].some(text => matches(text, query)))
+    .slice(0, PER_GROUP)
+    .map(card => contactHit(win, card));
+}
+
+/** Contacts mailed most often (Thunderbird counts this in PopularityIndex). */
+function frequentContacts(win: any): Hit[] {
+  const popularity = (card: any) => Number(card.getProperty("PopularityIndex", "0")) || 0;
+  return allCards()
+    .sort((a, b) => popularity(b) - popularity(a))
+    .slice(0, PER_GROUP)
+    .map(card => contactHit(win, card));
+}
+
+function eventHit(win: any, item: any): Hit {
   const { cal } = modules();
-  const now = Date.now(), year = 365 * 24 * 3600 * 1000;
-  const start = cal.dtz.jsDateToDateTime(new Date(now - year));
-  const end = cal.dtz.jsDateToDateTime(new Date(now + year));
-  const hits: Hit[] = [];
+  const date = cal.dtz.dateTimeToJsDate(item.startDate);
+  return {
+    title: item.title,
+    detail: date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: item.startDate.isDate ? undefined : "short" }),
+    open: async () => {
+      // not awaited: toCalendar's promise never settles for the calendar tab
+      win.toCalendar();
+      // a calendar opened for the first time jumps to today once it is set up
+      await new Promise(resolve => win.setTimeout(resolve, 500));
+      win.goToDate(item.startDate);
+      win.currentView?.()?.setSelectedItems?.([item]);
+    },
+  };
+}
+
+async function calendarItems(from: number, to: number, filter: number): Promise<any[]> {
+  const { cal } = modules();
+  const start = cal.dtz.jsDateToDateTime(new Date(from));
+  const end = cal.dtz.jsDateToDateTime(new Date(to));
+  const items: any[] = [];
   for (const calendar of cal.manager.getCalendars()) {
     if (calendar.getProperty("disabled")) continue;
-    const items = await calendar.getItemsAsArray(Ci.calICalendar.ITEM_FILTER_TYPE_EVENT, 0, start, end);
-    for (const item of items) {
-      if (![item.title, item.getProperty("LOCATION")].some(text => matches(text, query))) continue;
-      const date = cal.dtz.dateTimeToJsDate(item.startDate);
-      hits.push({
-        title: item.title,
-        detail: date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: item.startDate.isDate ? undefined : "short" }),
-        open: async () => {
-          // not awaited: toCalendar's promise never settles for the calendar tab
-          win.toCalendar();
-          // a calendar opened for the first time jumps to today once it is set up
-          await new Promise(resolve => win.setTimeout(resolve, 500));
-          win.goToDate(item.startDate);
-          win.currentView?.()?.setSelectedItems?.([item]);
-        },
-      });
-    }
+    items.push(...(await calendar.getItemsAsArray(filter, 0, start, end)));
   }
-  return hits.slice(0, PER_GROUP);
+  return items;
 }
 
-/** Full text search in the global index (gloda), as Thunderbird's own search. */
-function mailHits(query: string): Promise<Hit[]> {
-  const { GlodaMsgSearcher, MailUtils } = modules();
+const YEAR = 365 * 24 * 3600 * 1000;
+
+async function eventHits(win: any, query: string): Promise<Hit[]> {
+  const now = Date.now();
+  const items = await calendarItems(now - YEAR, now + YEAR, Ci.calICalendar.ITEM_FILTER_TYPE_EVENT);
+  return items
+    .filter(item => [item.title, item.getProperty("LOCATION")].some(text => matches(text, query)))
+    .slice(0, PER_GROUP)
+    .map(item => eventHit(win, item));
+}
+
+/** Next events from now on, recurring ones as single occurrences. */
+async function upcomingEvents(win: any): Promise<Hit[]> {
+  const now = Date.now();
+  const filter = Ci.calICalendar.ITEM_FILTER_TYPE_EVENT | Ci.calICalendar.ITEM_FILTER_CLASS_OCCURRENCES;
+  const items = await calendarItems(now, now + YEAR, filter);
+  return items
+    .sort((a, b) => a.startDate.compare(b.startDate))
+    .slice(0, PER_GROUP)
+    .map(item => eventHit(win, item));
+}
+
+/** Runs a gloda message query and turns the first results into hits. */
+function glodaHits(start: (listener: any) => void): Promise<Hit[]> {
+  const { MailUtils } = modules();
   return new Promise(resolve => {
     const listener = {
       onItemsAdded() {},
@@ -99,11 +137,26 @@ function mailHits(query: string): Promise<Hit[]> {
       },
     };
     try {
-      new GlodaMsgSearcher(listener, query).getCollection();
+      start(listener);
     } catch (e) {
       log("quick search mails", e);
       resolve([]);
     }
+  });
+}
+
+/** Full text search in the global index (gloda), as Thunderbird's own search. */
+function mailHits(query: string): Promise<Hit[]> {
+  return glodaHits(listener => new (modules().GlodaMsgSearcher)(listener, query).getCollection());
+}
+
+function recentMails(): Promise<Hit[]> {
+  const { Gloda, GlodaConstants } = modules();
+  return glodaHits(listener => {
+    const query = Gloda.newQuery(GlodaConstants.NOUN_MESSAGE);
+    query.orderBy("-date");
+    query.limit(PER_GROUP * 4); // some may be deleted meanwhile
+    query.getCollection(listener);
   });
 }
 
@@ -169,13 +222,15 @@ function render(groups: [string, Hit[]][], query: string): void {
       panel.append(item);
     }
   }
-  const all = el("div", "wm-qs-all", t("searchAllMails").replace("{query}", query));
-  all.addEventListener("click", () => {
-    close();
-    (state?.bar as any)?.dispatchEvent(new state!.win.CustomEvent("search", { detail: query, cancelable: true }));
-  });
-  panel.append(all);
-  if (!state.hits.length) panel.insertBefore(el("div", "wm-qs-empty", t("searchNoResults")), all);
+  if (query.trim()) {
+    const all = el("div", "wm-qs-all", t("searchAllMails").replace("{query}", query));
+    all.addEventListener("click", () => {
+      close();
+      (state?.bar as any)?.dispatchEvent(new state!.win.CustomEvent("search", { detail: query, cancelable: true }));
+    });
+    panel.append(all);
+  }
+  if (!state.hits.length) panel.prepend(el("div", "wm-qs-empty", t("searchNoResults")));
   const rect = state.bar.getBoundingClientRect();
   panel.style.left = `${rect.left}px`;
   panel.style.top = `${rect.bottom + 4}px`;
@@ -184,25 +239,37 @@ function render(groups: [string, Hit[]][], query: string): void {
   select(state.hits.length ? 0 : -1);
 }
 
+const safe = <T>(name: string, get: () => T | Promise<T>, fallback: T): Promise<T> =>
+  Promise.resolve()
+    .then(get)
+    .catch(e => (log(`quick search ${name}`, e), fallback));
+
 async function search(win: any, query: string): Promise<void> {
   if (!state) return;
   const run = ++state.run;
-  if (!query.trim()) return close();
-  const contacts = (() => {
-    try {
-      return contactHits(win, query);
-    } catch (e) {
-      log("quick search contacts", e);
-      return [];
-    }
-  })();
-  const [mails, events] = await Promise.all([
-    query.trim().length >= 3 ? mailHits(query) : Promise.resolve([]),
-    eventHits(win, query).catch(e => (log("quick search events", e), [] as Hit[])),
-  ]);
+  let groups: [string, Hit[]][];
+  if (!query.trim()) {
+    // empty field: a start view instead of search results
+    const [mails, contacts, events] = await Promise.all([
+      safe("recent mails", recentMails, []),
+      safe("frequent contacts", () => frequentContacts(win), []),
+      safe("upcoming events", () => upcomingEvents(win), []),
+    ]);
+    groups = [[t("searchRecentMails"), mails], [t("searchFrequentContacts"), contacts], [t("searchUpcomingEvents"), events]];
+  } else {
+    const [mails, contacts, events] = await Promise.all([
+      query.trim().length >= 3 ? safe("mails", () => mailHits(query), []) : Promise.resolve([]),
+      safe("contacts", () => contactHits(win, query), []),
+      safe("events", () => eventHits(win, query), []),
+    ]);
+    groups = [[t("searchMails"), mails], [t("searchContacts"), contacts], [t("searchEvents"), events]];
+  }
   if (state?.run != run) return; // typed on meanwhile
-  render([[t("searchMails"), mails], [t("searchContacts"), contacts], [t("searchEvents"), events]], query);
+  render(groups, query);
 }
+
+/** Text currently in the search field (inside the bar's shadow root). */
+const barText = (bar: any): string => bar.shadowRoot?.querySelector("input")?.value ?? "";
 
 /** Installs the live preview once on the main window (called from the layout loop). */
 export function ensureQuickSearch(): void {
@@ -225,6 +292,8 @@ export function ensureQuickSearch(): void {
       event.stopImmediatePropagation(); // replaces Thunderbird's gloda suggestion popup
       const query = event.detail ?? "";
       win.clearTimeout(state!.timer);
+      // empty also comes from reset() after a search or an opened result; a click shows the start view again
+      if (!query) return close();
       state!.timer = win.setTimeout(() => search(win, query), 150);
     }],
     ["keydown", event => {
@@ -242,6 +311,9 @@ export function ensureQuickSearch(): void {
       event.preventDefault();
       event.stopImmediatePropagation();
     }],
+    // clicking into the field (or Ctrl+K) shows the start view right away
+    ["focusin", event => fromBar(event) && state?.panel.hidden && search(win, barText(bar))],
+    ["click", event => fromBar(event) && state?.panel.hidden && search(win, barText(bar))],
     ["search", event => fromBar(event) && close()],
     ["focusout", event => fromBar(event) && close()],
   ];

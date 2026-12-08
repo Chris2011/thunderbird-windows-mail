@@ -55,5 +55,8 @@
   "searchContacts": { "message": "Contacts" },
   "searchEvents": { "message": "Events" },
   "searchAllMails": { "message": "Search all mails for “{query}”" },
-  "searchNoResults": { "message": "No preview results" }
+  "searchNoResults": { "message": "No preview results" },
+  "searchRecentMails": { "message": "Recent mails" },
+  "searchFrequentContacts": { "message": "Frequent contacts" },
+  "searchUpcomingEvents": { "message": "Upcoming events" }
 }

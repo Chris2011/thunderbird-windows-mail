@@ -55,5 +55,8 @@
   "searchContacts": { "message": "Kontakte" },
   "searchEvents": { "message": "Termine" },
   "searchAllMails": { "message": "Alle Mails nach „{query}“ durchsuchen" },
-  "searchNoResults": { "message": "Keine Treffer in der Vorschau" }
+  "searchNoResults": { "message": "Keine Treffer in der Vorschau" },
+  "searchRecentMails": { "message": "Neueste Mails" },
+  "searchFrequentContacts": { "message": "Häufige Kontakte" },
+  "searchUpcomingEvents": { "message": "Nächste Termine" }
 }

@@ -87,6 +87,13 @@ export async function runDevScenario(): Promise<void> {
       const grid = month?.querySelector(".minimonth-cal-box");
       const style = grid && main.getComputedStyle(grid);
       log("animate month", grid?.getAttribute("wm-slide"), style?.animationName, style?.opacity);
+    } else if (scenario == "searchstart") {
+      // Focus into the empty top search by event: start view
+      await wait(main, 4000);
+      main.document.querySelector("global-search-bar")?.dispatchEvent(new main.FocusEvent("focusin", { bubbles: true, composed: true }));
+      await wait(main, 2500);
+      const panel = main.document.getElementById("wmQuickSearch");
+      log("search start", panel?.hidden, panel?.textContent?.slice(0, 400));
     } else if (scenario == "search") {
       // Types into the top search by event (no keystrokes): live preview panel
       await wait(main, 4000);
