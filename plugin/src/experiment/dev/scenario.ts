@@ -94,6 +94,17 @@ export async function runDevScenario(): Promise<void> {
       await wait(main, 2500);
       const panel = main.document.getElementById("wmQuickSearch");
       log("search start", panel?.hidden, panel?.textContent?.slice(0, 400));
+    } else if (scenario == "searchclear") {
+      // Types and then empties the field by input events: start view again
+      await wait(main, 4000);
+      const input = main.document.querySelector("global-search-bar")?.shadowRoot?.querySelector("input");
+      const panel = main.document.getElementById("wmQuickSearch");
+      for (const text of ["lukas", ""]) {
+        input.value = text;
+        input.dispatchEvent(new main.InputEvent("input", { bubbles: true, composed: true }));
+        await wait(main, 2500);
+        log(`search "${text}"`, panel?.hidden, panel?.textContent?.slice(0, 120));
+      }
     } else if (scenario == "search") {
       // Types into the top search by event (no keystrokes): live preview panel
       await wait(main, 4000);

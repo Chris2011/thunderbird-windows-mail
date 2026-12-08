@@ -168,6 +168,7 @@ interface State {
   selected: number;
   run: number;
   timer: any;
+  typed: boolean;
   listeners: [string, (event: any) => void][];
 }
 
@@ -292,8 +293,10 @@ export function ensureQuickSearch(): void {
       event.stopImmediatePropagation(); // replaces Thunderbird's gloda suggestion popup
       const query = event.detail ?? "";
       win.clearTimeout(state!.timer);
-      // empty also comes from reset() after a search or an opened result; a click shows the start view again
-      if (!query) return close();
+      // empty from reset() (after a search, an opened result, Escape) closes; emptied by typing shows the start view
+      const typed = state!.typed;
+      state!.typed = false;
+      if (!query && !typed) return close();
       state!.timer = win.setTimeout(() => search(win, query), 150);
     }],
     ["keydown", event => {
@@ -312,13 +315,14 @@ export function ensureQuickSearch(): void {
       event.stopImmediatePropagation();
     }],
     // clicking into the field (or Ctrl+K) shows the start view right away
+    ["input", event => fromBar(event) && state && (state.typed = true)],
     ["focusin", event => fromBar(event) && state?.panel.hidden && search(win, barText(bar))],
     ["click", event => fromBar(event) && state?.panel.hidden && search(win, barText(bar))],
     ["search", event => fromBar(event) && close()],
     ["focusout", event => fromBar(event) && close()],
   ];
   for (const [type, listener] of listeners) win.addEventListener(type, listener, true);
-  state = { win, bar, panel, hits: [], selected: -1, run: 0, timer: null, listeners };
+  state = { win, bar, panel, hits: [], selected: -1, run: 0, timer: null, typed: false, listeners };
 }
 
 export function removeQuickSearch(): void {
