@@ -9,7 +9,7 @@ import { t } from "../core/i18n";
 import { patchCards } from "../message-list/cards";
 import { tagOptions } from "../core/options";
 import { getEmbed } from "../compose/state";
-import { ensureListTabs, moveGetMessages } from "../message-list/tabs";
+import { ensureListTabs, moveFilterCount, moveGetMessages } from "../message-list/tabs";
 import { groupByDateOnce } from "../message-list/groups";
 import { isComposingIn } from "../compose/state";
 import { addMailToggles, applyAllSidebars, applyMailState } from "../sidebar/collapse";
@@ -62,6 +62,7 @@ export function patchAllPanes(): void {
       tagOptions(about3.document);
       ensureListTabs(about3);
       moveGetMessages(about3);
+      moveFilterCount(about3);
       groupByDateOnce(about3);
       const pane = about3.document.getElementById("messagePane");
       if (pane) {

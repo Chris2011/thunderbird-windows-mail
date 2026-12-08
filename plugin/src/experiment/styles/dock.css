@@ -260,3 +260,8 @@ body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
   opacity: 0.85;
 }
 #wmQuickSearch .wm-qs-all:hover { text-decoration: underline; }
+
+/* Quick filter result count in the header instead of next to the field (moveFilterCount) */
+#threadPaneFolderCountContainer > #qfb-results-label { margin: 0; text-align: start; }
+#threadPaneFolderCountContainer > #qfb-results-label:not([data-l10n-id]) { display: none; }
+#threadPaneFolderCountContainer:has(> #qfb-results-label[data-l10n-id]) > :not(#qfb-results-label) { display: none; }

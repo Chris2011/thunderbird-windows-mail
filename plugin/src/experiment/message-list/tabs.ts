@@ -52,6 +52,19 @@ export function moveGetMessages(about3: ChromeWindow): void {
 }
 
 /**
+ * The quick filter's result count ("3 messages") squeezes the filter field.
+ * Show it in the header instead, in place of the folder count while filtering.
+ */
+export function moveFilterCount(about3: ChromeWindow): void {
+  const doc = about3.document;
+  const label = doc.getElementById("qfb-results-label");
+  const counts = doc.getElementById("threadPaneFolderCountContainer");
+  if (!label || !counts || label.parentNode == counts) return;
+  label.classList.add("thread-pane-count-info"); // same look as the folder count
+  counts.append(label);
+}
+
+/**
  * Spinner on Get Messages while Thunderbird works: follows the main window's
  * status feedback (the activity shown in the status bar), so it runs as long as that.
  */
