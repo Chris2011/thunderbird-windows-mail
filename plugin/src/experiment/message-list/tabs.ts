@@ -37,3 +37,15 @@ export function ensureListTabs(about3: ChromeWindow): void {
   }
   update(about3, bar);
 }
+
+/**
+ * Windows Mail has Sync next to the filter above the message list. Move
+ * Thunderbird's own Get Messages button there, so it stays visible with the
+ * side pane collapsed; its click and context menu come along with it.
+ */
+export function moveGetMessages(about3: ChromeWindow): void {
+  const doc = about3.document;
+  const button = doc.getElementById("folderPaneGetMessages");
+  const end = doc.querySelector("#threadPaneHeaderBar .list-header-bar-container-end");
+  if (button && end && button.parentNode != end) end.prepend(button);
+}

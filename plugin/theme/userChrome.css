@@ -1157,12 +1157,35 @@ body[wm-sidebar-collapsed] #folderTree ul::before {
   font-weight: 600 !important;
 }
 
-/* Quick Filter only once: in the top toolbar, not again in the message list header */
-#threadPaneQuickFilterButton {
+/* Like Windows Mail: Get Messages and Quick Filter as icons above the message
+   list (the add-on moves Get Messages there), Write in the side pane, so the
+   top toolbar keeps only the search */
+#unifiedToolbarContent :is([item-id="write-message"], [item-id="get-messages"], [item-id="quick-filter-bar"]) {
   display: none !important;
 }
 
-/* Write and Get Messages only once: in the side pane header, not again in the top toolbar */
-#unifiedToolbarContent :is([item-id="write-message"], [item-id="get-messages"]) {
+#threadPaneQuickFilterButton > span {
   display: none !important;
+}
+
+#threadPaneHeaderBar :is(#folderPaneGetMessages, #threadPaneQuickFilterButton) {
+  --icon-size: 16px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  background-color: transparent !important;
+  background-position: center !important;
+  color: var(--wm-text) !important;
+}
+
+#threadPaneHeaderBar :is(#folderPaneGetMessages, #threadPaneQuickFilterButton):hover {
+  background-color: var(--wm-bg-2) !important;
+}
+
+#threadPaneQuickFilterButton[aria-pressed="true"] {
+  background-color: var(--wm-accent) !important;
+  color: #fff !important;
 }
