@@ -12,6 +12,7 @@ export const PREF = {
   splitRatio: "extensions.wm-dock.splitRatio",
   themeEnabled: "extensions.wm-dock.theme",
   unifinderHidden: "extensions.wm-dock.unifinderHidden",
+  bodySearchOn: "extensions.wm-dock.bodySearchOn",
   startPageEnabled: "mailnews.start_page.enabled",
   startPageUrl: "mailnews.start_page.url",
 } as const;

@@ -135,6 +135,27 @@ export async function runDevScenario(): Promise<void> {
       main.document.getElementById("unifiedToolbarContent")?.dispatchEvent(new main.MouseEvent("mousedown", { bubbles: true }));
       await wait(main, 500);
       log("search out: after toolbar click", panel?.hidden);
+    } else if (scenario == "qfbtext") {
+      // "Filter messages by" in the filter menu, body search on by default
+      const doc = about3.document;
+      doc.getElementById("threadPaneQuickFilterButton")?.click();
+      await wait(main, 1500);
+      const input = doc.getElementById("qfb-qs-textbox")?.shadowRoot?.querySelector("input");
+      input.value = "budget";
+      input.dispatchEvent(new main.InputEvent("input", { bubbles: true, composed: true }));
+      await wait(main, 2000);
+      const pressed = () => ["sender", "recipients", "subject", "body"].map(n => `${n}=${doc.getElementById(`qfb-qs-${n}`)?.pressed}`).join(" ");
+      log("qfbtext", pressed(), "row shown", about3.getComputedStyle(doc.getElementById("quick-filter-bar-filter-text-bar")).display != "none", "count", doc.getElementById("qfb-results-label")?.textContent);
+      const popup = doc.getElementById("quickFilterButtonsContext");
+      doc.getElementById("qfd-dropdown").click();
+      await wait(main, 1000);
+      log("qfbtext menu", [...popup.children].map((m: any) => m.localName == "menuseparator" ? "—" : `${m.label}${m.hasAttribute("checked") ? "✓" : ""}${m.disabled ? "(caption)" : ""}`).join(" | "));
+      const sender = popup.querySelectorAll(".wm-text-filter[type=checkbox]")[0];
+      sender.toggleAttribute("checked"); // a real click flips the check, then fires "command"
+      sender.doCommand();
+      await wait(main, 1500);
+      log("qfbtext after sender off", pressed(), "count", doc.getElementById("qfb-results-label")?.textContent, "stored", Services.xulStore.getValue("chrome://messenger/content/messenger.xhtml", "quickFilter", "textFilters"));
+      popup.hidePopup();
     } else if (scenario == "qfbmenu") {
       // Quick filter buttons behind the filter menu: open it, switch on "unread"
       const doc = about3.document;

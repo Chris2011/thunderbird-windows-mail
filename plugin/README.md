@@ -52,7 +52,7 @@ src/experiment/index.ts           experiment entry: start/stop, timers
                "Format / Insert / Options" ribbon tabs
   reading-pane/ pane patching, start page and site bar, split view, Close button
   message-header/ header toolbar overflow into the "More" menu
-  message-list/ initials avatars on the cards, "All / Unread" tabs, Get Messages in the list header with a spinner, quick filter count in the header
+  message-list/ initials avatars on the cards, "All / Unread" tabs, Get Messages in the list header with a spinner, quick filter count in the header, "filter by" (body search on) in the quick filter menu
   calendar/    month view by default, hides the event search list once (not part of Windows Calendar),
                month slide animation
   search/      live preview below the top search (Ctrl+K): mails (global index), contacts, events; start view when empty

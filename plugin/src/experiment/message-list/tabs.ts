@@ -6,6 +6,7 @@
 
 import { mainWindow } from "../core/env";
 import { t } from "../core/i18n";
+import { getBool, PREF, setBool } from "../core/prefs";
 
 function update(about3: ChromeWindow, bar: Element): void {
   const unread = !!about3.gViewWrapper?.showUnreadOnly;
@@ -62,6 +63,55 @@ export function moveFilterCount(about3: ChromeWindow): void {
   if (!label || !counts || label.parentNode == counts) return;
   label.classList.add("thread-pane-count-info"); // same look as the folder count
   counts.append(label);
+}
+
+const TEXT_FILTERS = ["qfb-qs-sender", "qfb-qs-recipients", "qfb-qs-subject", "qfb-qs-body"];
+
+/**
+ * "Filter messages by" (sender, recipients, subject, body) as check items in
+ * the quick filter menu instead of a row below the field, so it is always
+ * reachable. The items switch Thunderbird's own (hidden) buttons. Searching
+ * the message body is on until the user changes the choice once.
+ */
+export function ensureFilterMenu(about3: ChromeWindow): void {
+  const doc = about3.document;
+  // once: search the message body too (Thunderbird's default leaves it out); later choices stay
+  const qfb = about3.quickFilterBar;
+  if (qfb && !getBool(PREF.bodySearchOn)) {
+    const { XULStoreUtils } = ChromeUtils.importESModule("resource:///modules/XULStoreUtils.sys.mjs");
+    const stored = JSON.parse(XULStoreUtils.getValue("messenger", "quickFilter", "textFilters") || "{}");
+    const states = { sender: true, recipients: true, subject: true, ...stored, body: true };
+    XULStoreUtils.setValue("messenger", "quickFilter", "textFilters", JSON.stringify(states));
+    Object.assign(qfb.getFilterValueForMutation("text").states, states);
+    qfb.reflectFiltererState("text");
+    setBool(PREF.bodySearchOn, true);
+  }
+
+  const popup = doc.getElementById("quickFilterButtonsContext");
+  if (!popup || popup.querySelector(".wm-text-filter")) return;
+  const buttons = TEXT_FILTERS.map(id => doc.getElementById(id) as any);
+  if (buttons.some(button => !button)) return;
+
+  const separator = doc.createXULElement("menuseparator");
+  const caption = doc.createXULElement("menuitem");
+  caption.setAttribute("disabled", "true");
+  const items = buttons.map(button => {
+    const item = doc.createXULElement("menuitem");
+    item.setAttribute("type", "checkbox");
+    item.setAttribute("closemenu", "none");
+    item.addEventListener("command", () => button.click());
+    return item;
+  });
+  for (const node of [separator, caption, ...items]) node.classList.add("wm-text-filter");
+  popup.append(separator, caption, ...items);
+  popup.addEventListener("popupshowing", () => {
+    // labels from Thunderbird's own buttons, so they follow its language
+    caption.setAttribute("label", (doc.getElementById("qfb-qs-label")?.textContent ?? "").replace(/:\s*$/, ""));
+    items.forEach((item, i) => {
+      item.setAttribute("label", buttons[i].textContent.trim());
+      item.toggleAttribute("checked", !!buttons[i].pressed);
+    });
+  });
 }
 
 /**

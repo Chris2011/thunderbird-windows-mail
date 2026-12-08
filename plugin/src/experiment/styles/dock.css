@@ -265,3 +265,6 @@ body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
 #threadPaneFolderCountContainer > #qfb-results-label { margin: 0; text-align: start; }
 #threadPaneFolderCountContainer > #qfb-results-label:not([data-l10n-id]) { display: none; }
 #threadPaneFolderCountContainer:has(> #qfb-results-label[data-l10n-id]) > :not(#qfb-results-label) { display: none; }
+
+/* "Filter messages by" lives in the quick filter menu (ensureFilterMenu) */
+#quick-filter-bar-filter-text-bar { display: none !important; }
