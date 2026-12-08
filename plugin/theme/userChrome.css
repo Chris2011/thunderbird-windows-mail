@@ -1203,3 +1203,24 @@ body[wm-sidebar-collapsed] #folderTree ul::before {
   background-color: var(--wm-accent) !important;
   color: #fff !important;
 }
+
+/* Quick filter: the filter buttons (unread, starred, contact, tags,
+   attachment) always behind Thunderbird's own filter menu next to the
+   field, as it does in a narrow list. Accent colour while one is on. */
+#quick-filter-bar .button-group.quickFilterButtons {
+  display: none !important;
+}
+
+#quick-filter-bar #qfb-qs-textbox {
+  max-inline-size: none !important;
+}
+
+#quick-filter-bar #qfd-dropdown {
+  display: inline-block !important;
+  min-inline-size: 22px !important;
+}
+
+#quickFilterBarContainer:has(.quickFilterButtons [aria-pressed="true"]) #qfd-dropdown {
+  background-color: var(--wm-accent) !important;
+  color: #fff !important;
+}

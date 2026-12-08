@@ -35,6 +35,19 @@ function messageRow(about3: any, n: number): number {
   return 0;
 }
 
+/** Picture from inside Thunderbird (works without a visible desktop), saved as wm-shot.png in the profile. */
+async function snapshot(main: any): Promise<string> {
+  const bitmap = await main.browsingContext.currentWindowGlobal.drawSnapshot(null, 1, "white");
+  const canvas = main.document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext("2d").drawImage(bitmap, 0, 0);
+  const blob: Blob = await new Promise(resolve => canvas.toBlob(resolve));
+  const file = PathUtils.join(PathUtils.profileDir, "wm-shot.png");
+  await IOUtils.write(file, new Uint8Array(await blob.arrayBuffer()));
+  return file;
+}
+
 export async function runDevScenario(): Promise<void> {
   const scenario = getString(PREF_SCENARIO);
   if (!scenario) return;
@@ -122,6 +135,30 @@ export async function runDevScenario(): Promise<void> {
       main.document.getElementById("unifiedToolbarContent")?.dispatchEvent(new main.MouseEvent("mousedown", { bubbles: true }));
       await wait(main, 500);
       log("search out: after toolbar click", panel?.hidden);
+    } else if (scenario == "qfbmenu") {
+      // Quick filter buttons behind the filter menu: open it, switch on "unread"
+      const doc = about3.document;
+      doc.getElementById("threadPaneQuickFilterButton")?.click();
+      await wait(main, 1500);
+      const shown = (el: any) => !!el && about3.getComputedStyle(el).display != "none";
+      // wide list, where Thunderbird itself would show the buttons
+      doc.getElementById("threadPane").style.minWidth = "700px";
+      await wait(main, 500);
+      log("qfbmenu buttons shown", shown(doc.querySelector(".quickFilterButtons")), "menu button shown", shown(doc.getElementById("qfd-dropdown")), "list width", Math.round(doc.getElementById("threadPane")?.getBoundingClientRect().width));
+      const popup = doc.getElementById("quickFilterButtonsContext");
+      doc.getElementById("qfd-dropdown").click();
+      await wait(main, 1000);
+      log("qfbmenu popup", popup?.state, [...(popup?.querySelectorAll("menuitem") ?? [])].map((m: any) => m.label).join(" | "));
+      const item = doc.getElementById("quickFilterButtonsContextUnreadToggle");
+      item?.setAttribute("checked", "true"); // a real click checks the item, then fires "command"
+      item?.doCommand();
+      await wait(main, 1500);
+      popup?.hidePopup?.();
+      const dd = doc.getElementById("qfd-dropdown");
+      dd.getAnimations().forEach((a: any) => a.finish()); // background window: transitions do not advance
+      log("qfbmenu unread pressed", doc.getElementById("qfb-unread")?.getAttribute("aria-pressed"), "menu button bg", about3.getComputedStyle(dd).backgroundColor);
+      await wait(main, 500);
+      log("qfbmenu shot", await snapshot(main));
     } else if (scenario == "qfb") {
       // Quick filter with text: layout of the result count next to the field
       about3.document.getElementById("threadPaneQuickFilterButton")?.click();
@@ -133,16 +170,7 @@ export async function runDevScenario(): Promise<void> {
       await wait(main, 2500);
       const width = (id: string) => Math.round(about3.document.getElementById(id)?.getBoundingClientRect().width ?? -1);
       log("qfb", about3.document.getElementById("qfb-results-label")?.textContent, "box", width("qfb-qs-textbox"), "label", width("qfb-results-label"), "bar", width("quick-filter-bar"));
-      // Picture from inside Thunderbird (works without a visible desktop)
-      const bitmap = await main.browsingContext.currentWindowGlobal.drawSnapshot(null, 1, "white");
-      const canvas = main.document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
-      canvas.getContext("2d").drawImage(bitmap, 0, 0);
-      const blob: Blob = await new Promise(resolve => canvas.toBlob(resolve));
-      const file = PathUtils.join(PathUtils.profileDir, "wm-shot.png");
-      await IOUtils.write(file, new Uint8Array(await blob.arrayBuffer()));
-      log("qfb shot", file);
+      log("qfb shot", await snapshot(main));
       input.value = "";
       input.dispatchEvent(new main.InputEvent("input", { bubbles: true, composed: true }));
       await wait(main, 2000);
