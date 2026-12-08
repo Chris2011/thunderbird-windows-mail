@@ -4,6 +4,7 @@
  * Thunderbird's own "unread only" view. Only shown by the theme.
  */
 
+import { mainWindow } from "../core/env";
 import { t } from "../core/i18n";
 
 function update(about3: ChromeWindow, bar: Element): void {
@@ -48,4 +49,15 @@ export function moveGetMessages(about3: ChromeWindow): void {
   const button = doc.getElementById("folderPaneGetMessages");
   const end = doc.querySelector("#threadPaneHeaderBar .list-header-bar-container-end");
   if (button && end && button.parentNode != end) end.prepend(button);
+}
+
+/**
+ * Spinner on Get Messages while Thunderbird works: follows the main window's
+ * status feedback (the activity shown in the status bar), so it runs as long as that.
+ */
+export function updateSyncState(about3: ChromeWindow | null | undefined): void {
+  const button = about3?.document.getElementById("folderPaneGetMessages");
+  if (!button) return;
+  const busy = !!mainWindow()?.MsgStatusFeedback?._meteorsSpinning;
+  if (button.hasAttribute("wm-busy") != busy) button.toggleAttribute("wm-busy", busy);
 }

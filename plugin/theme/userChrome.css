@@ -597,6 +597,18 @@ global-search-bar {
   border-radius: 0 !important;
 }
 
+/* Top toolbar search: centred in the window and not wider than needed */
+unified-toolbar {
+  position: relative !important;
+}
+
+#unifiedToolbarContent > .search-bar {
+  position: absolute !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  inline-size: min(420px, 36vw) !important;
+}
+
 search-bar:focus-within,
 global-search-bar:focus-within {
   border-bottom: 2px solid var(--wm-accent-text) !important;
@@ -1164,7 +1176,9 @@ body[wm-sidebar-collapsed] #folderTree ul::before {
   display: none !important;
 }
 
-#threadPaneQuickFilterButton > span {
+#threadPaneQuickFilterButton > span,
+#threadPaneQuickFilterButton::before,
+#threadPaneQuickFilterButton::after {
   display: none !important;
 }
 

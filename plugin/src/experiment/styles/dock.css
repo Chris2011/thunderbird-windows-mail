@@ -180,3 +180,22 @@ body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
 #wmViewMenu {
   display: none;
 }
+
+/* Get Messages in the list header: spinner while Thunderbird is busy */
+#folderPaneGetMessages[wm-busy] {
+  position: relative;
+  background-image: none !important;
+}
+#folderPaneGetMessages[wm-busy]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 12px;
+  block-size: 12px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: wm-spin 0.8s linear infinite;
+}
+@keyframes wm-spin { to { transform: rotate(360deg); } }

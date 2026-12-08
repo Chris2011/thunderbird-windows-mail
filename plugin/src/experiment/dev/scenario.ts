@@ -87,8 +87,17 @@ export async function runDevScenario(): Promise<void> {
       const grid = month?.querySelector(".minimonth-cal-box");
       const style = grid && main.getComputedStyle(grid);
       log("animate month", grid?.getAttribute("wm-slide"), style?.animationName, style?.opacity);
-    } else if (scenario == "message") {
+    } else if (scenario == "message" || scenario == "sync") {
       about3.threadTree.selectedIndex = messageRow(about3, 0);
+      // Fake activity: the Get Messages spinner follows the status feedback
+      if (scenario == "sync") {
+        await wait(main, 3000);
+        main.MsgStatusFeedback._startMeteors();
+        await wait(main, 500);
+        const sync = about3.document.getElementById("folderPaneGetMessages");
+        const before = sync && about3.getComputedStyle(sync, "::before");
+        log("sync busy", sync?.hasAttribute("wm-busy"), sync && about3.getComputedStyle(sync).backgroundImage, before?.content, before?.animationName);
+      }
     } else if (scenario == "compose" || scenario == "split") {
       MailServices.compose.OpenComposeWindowWithParams(null, composeParams());
       await wait(main, 2500);
