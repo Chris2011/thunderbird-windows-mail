@@ -105,6 +105,23 @@ export async function runDevScenario(): Promise<void> {
         await wait(main, 2500);
         log(`search "${text}"`, panel?.hidden, panel?.textContent?.slice(0, 120));
       }
+    } else if (scenario == "searchout") {
+      // Opens the start view by real focus, then leaves by focus change and by a click on the toolbar
+      await wait(main, 4000);
+      const bar = main.document.querySelector("global-search-bar");
+      const panel = main.document.getElementById("wmQuickSearch");
+      bar.focus();
+      await wait(main, 2000);
+      log("search out: open", panel?.hidden);
+      about3.document.getElementById("threadTree")?.focus();
+      await wait(main, 500);
+      log("search out: after focus list", panel?.hidden);
+      bar.dispatchEvent(new main.FocusEvent("focusin", { bubbles: true, composed: true }));
+      await wait(main, 2000);
+      log("search out: reopened", panel?.hidden);
+      main.document.getElementById("unifiedToolbarContent")?.dispatchEvent(new main.MouseEvent("mousedown", { bubbles: true }));
+      await wait(main, 500);
+      log("search out: after toolbar click", panel?.hidden);
     } else if (scenario == "search") {
       // Types into the top search by event (no keystrokes): live preview panel
       await wait(main, 4000);

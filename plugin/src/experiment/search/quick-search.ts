@@ -320,6 +320,8 @@ export function ensureQuickSearch(): void {
     ["click", event => fromBar(event) && state?.panel.hidden && search(win, barText(bar))],
     ["search", event => fromBar(event) && close()],
     ["focusout", event => fromBar(event) && close()],
+    // clicks on areas that take no focus (title bar, empty toolbar) do not blur the field
+    ["mousedown", event => state && !state.panel.hidden && !fromBar(event) && !state.panel.contains(event.target) && close()],
   ];
   for (const [type, listener] of listeners) win.addEventListener(type, listener, true);
   state = { win, bar, panel, hits: [], selected: -1, run: 0, timer: null, typed: false, listeners };
