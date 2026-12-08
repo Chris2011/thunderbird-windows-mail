@@ -85,10 +85,10 @@ body[wm-sidebar-collapsed] { --folderPaneSplitter-width: 56px !important; }
 body[wm-sidebar-collapsed] #folderPane { min-inline-size: 56px !important; }
 body[wm-sidebar-collapsed] #folderPaneSplitter { display: none !important; }
 body[wm-sidebar-collapsed] #folderPaneHeaderBar { flex-direction: column !important; align-items: center !important; padding-inline: 0 !important; }
-body[wm-sidebar-collapsed] #folderPaneHeaderBar > :not(.wm-pane-toggle, #folderPaneWriteMessage) { display: none !important; }
+body[wm-sidebar-collapsed] #folderPaneHeaderBar > :not(.wm-pane-toggle, #folderPaneWriteMessage, #folderPaneGetMessages) { display: none !important; }
 body[wm-sidebar-collapsed] #wmToggleFolders { order: -2 !important; }
 body[wm-sidebar-collapsed] #wmToggleThreads { order: -1 !important; }
-body[wm-sidebar-collapsed] #folderPaneWriteMessage { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; }
+body[wm-sidebar-collapsed] :is(#folderPaneWriteMessage, #folderPaneGetMessages) { font-size: 0 !important; min-width: 36px !important; padding-inline: 10px !important; }
 body[wm-sidebar-collapsed] #folderTree :is(.name, .total-count, .folder-size, .twisty, .mode-container) { display: none !important; }
 body[wm-sidebar-collapsed] #folderTree li > .container { position: relative; justify-content: center !important; padding-inline: 0 !important; margin-inline: 0 !important; }
 /* unread count as a small bubble on the folder icon: anchored to the rail's
