@@ -50,5 +50,10 @@
   "sidebarExpand": { "message": "Leiste aufklappen" },
   "listHide": { "message": "Mail-Liste ausblenden" },
   "listShow": { "message": "Mail-Liste einblenden" },
-  "dragToResize": { "message": "Ziehen zum Ändern der Breite" }
+  "dragToResize": { "message": "Ziehen zum Ändern der Breite" },
+  "searchMails": { "message": "Mails" },
+  "searchContacts": { "message": "Kontakte" },
+  "searchEvents": { "message": "Termine" },
+  "searchAllMails": { "message": "Alle Mails nach „{query}“ durchsuchen" },
+  "searchNoResults": { "message": "Keine Treffer in der Vorschau" }
 }

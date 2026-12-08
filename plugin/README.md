@@ -52,9 +52,10 @@ src/experiment/index.ts           experiment entry: start/stop, timers
                "Format / Insert / Options" ribbon tabs
   reading-pane/ pane patching, start page and site bar, split view, Close button
   message-header/ header toolbar overflow into the "More" menu
-  message-list/ initials avatars on the cards, "All / Unread" tabs
+  message-list/ initials avatars on the cards, "All / Unread" tabs, Get Messages in the list header with a spinner
   calendar/    month view by default, hides the event search list once (not part of Windows Calendar),
                month slide animation
+  search/      live preview below the top search (Ctrl+K): mails (global index), contacts, events
   sidebar/     collapsible left pane (icon rail) and shared width for Mail, Calendar, Address Book
   spaces/      bottom spaces bar width and kebab menu
   ui/          generic toolbar overflow

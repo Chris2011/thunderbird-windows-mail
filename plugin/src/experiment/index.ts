@@ -18,6 +18,7 @@ import { allTabs, createTimer, currentAbout3, isMailTab, mainWindow } from "./co
 import { allOptions, setOption } from "./core/options";
 import { refreshCards } from "./message-list/cards";
 import { updateSyncState } from "./message-list/tabs";
+import { ensureQuickSearch, removeQuickSearch } from "./search/quick-search";
 import { initI18n } from "./core/i18n";
 import { applyTheme, removeTheme, setThemeEnabled, themeState } from "./core/theme";
 import { guarded, log } from "./core/log";
@@ -39,6 +40,7 @@ function layoutTick(): void {
   guarded("syncSidebarWidth", syncSidebarWidth);
   guarded("updateHeaderOverflow", () => updateHeaderOverflow(currentAbout3()));
   guarded("updateSyncState", () => updateSyncState(currentAbout3()));
+  guarded("ensureQuickSearch", ensureQuickSearch);
   guarded("updateSpacesBar", updateSpacesBar);
   guarded("installMonthSlide", () => installMonthSlide(mainWindow()));
   guarded("ensureWindowsCalendarHeader", ensureWindowsCalendarHeader);
@@ -71,6 +73,7 @@ function stop(): void {
   layoutTimer?.cancel();
   paneTimer = layoutTimer = null;
   cleanupSpacesBar();
+  guarded("removeQuickSearch", removeQuickSearch);
   removeEmbed();
   guarded("removeTheme", removeTheme);
 }

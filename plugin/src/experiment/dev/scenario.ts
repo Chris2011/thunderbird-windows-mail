@@ -87,6 +87,23 @@ export async function runDevScenario(): Promise<void> {
       const grid = month?.querySelector(".minimonth-cal-box");
       const style = grid && main.getComputedStyle(grid);
       log("animate month", grid?.getAttribute("wm-slide"), style?.animationName, style?.opacity);
+    } else if (scenario == "search") {
+      // Types into the top search by event (no keystrokes): live preview panel
+      await wait(main, 4000);
+      const bar = main.document.querySelector("global-search-bar");
+      bar?.dispatchEvent(new main.CustomEvent("autocomplete", { detail: "lukas" }));
+      await wait(main, 2500);
+      const panel = main.document.getElementById("wmQuickSearch");
+      log("search panel", panel?.hidden, panel?.textContent?.slice(0, 300));
+      // extensions.wm-dock.devPick = how many results down to open with Enter (0 = none)
+      const pick = Services.prefs.getIntPref("extensions.wm-dock.devPick", 0);
+      if (pick) {
+        const key = (k: string) => bar.dispatchEvent(new main.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+        for (let i = 1; i < pick; i++) key("ArrowDown");
+        key("Enter");
+        await wait(main, 3000);
+        log("search opened", main.document.getElementById("tabmail").currentTabInfo?.mode?.name, panel?.hidden);
+      }
     } else if (scenario == "message" || scenario == "sync") {
       about3.threadTree.selectedIndex = messageRow(about3, 0);
       // Fake activity: the Get Messages spinner follows the status feedback

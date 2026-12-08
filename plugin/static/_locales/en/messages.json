@@ -50,5 +50,10 @@
   "sidebarExpand": { "message": "Expand pane" },
   "listHide": { "message": "Hide message list" },
   "listShow": { "message": "Show message list" },
-  "dragToResize": { "message": "Drag to resize" }
+  "dragToResize": { "message": "Drag to resize" },
+  "searchMails": { "message": "Mails" },
+  "searchContacts": { "message": "Contacts" },
+  "searchEvents": { "message": "Events" },
+  "searchAllMails": { "message": "Search all mails for “{query}”" },
+  "searchNoResults": { "message": "No preview results" }
 }
