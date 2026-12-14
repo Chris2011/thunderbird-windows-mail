@@ -1,6 +1,12 @@
-<img src="plugin/static/icons/icon-128.png" width="96" align="right" alt="">
+<div align="center">
+
+![Windows Mail Dock icon](plugin/static/icons/icon-128.png)
 
 # Thunderbird – Windows Mail Look
+
+[![Download](https://img.shields.io/github/v/release/Chris2011/thunderbird-windows-mail?label=download&logo=thunderbird&logoColor=white)](https://github.com/Chris2011/thunderbird-windows-mail/releases/latest) [![CI](https://img.shields.io/github/actions/workflow/status/Chris2011/thunderbird-windows-mail/ci.yml?branch=main&label=CI)](https://github.com/Chris2011/thunderbird-windows-mail/actions/workflows/ci.yml) [![Thunderbird 140–153](https://img.shields.io/badge/Thunderbird-140--153-0a84ff?logo=thunderbird&logoColor=white)](https://www.thunderbird.net) [![License](https://img.shields.io/github/license/Chris2011/thunderbird-windows-mail)](LICENSE)
+
+</div>
 
 Makes Thunderbird look and behave like the Windows 10/11 **Mail** app (including Calendar and Contacts), in light and dark.
 It is not a 1:1 clone: it is inspired by the simple way Windows Mail works and its clean design - which is, of course, a matter of taste.
