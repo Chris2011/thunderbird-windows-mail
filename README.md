@@ -1,4 +1,4 @@
-<img src="plugin/static/icons/icon.svg" width="96" align="right" alt="">
+<img src="plugin/static/icons/icon-128.png" width="96" align="right" alt="">
 
 # Thunderbird – Windows Mail Look
 
@@ -86,3 +86,5 @@ screenshots/  images for this README
 ## License
 
 [Apache License 2.0](LICENSE)
+
+The add-on icon combines the Thunderbird logo (trademark of the Mozilla Foundation) and the Windows Mail logo (trademark of Microsoft). Both are not covered by the Apache License and belong to their owners; this project is not affiliated with or endorsed by either.
