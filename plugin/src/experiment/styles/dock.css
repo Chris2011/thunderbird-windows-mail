@@ -268,3 +268,9 @@ body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
 
 /* "Filter messages by" lives in the quick filter menu (ensureFilterMenu) */
 #quick-filter-bar-filter-text-bar { display: none !important; }
+
+/* Notifications at the bottom of the window: next to the spaces bar, not below it */
+:root:has(#spacesToolbar[wm-dynamic]) #messenger-notification-bottom {
+  padding-inline-start: var(--wm-pane-width);
+  background-image: linear-gradient(to right, var(--wm-nav, transparent) var(--wm-pane-width), transparent 0);
+}

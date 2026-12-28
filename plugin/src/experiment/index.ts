@@ -16,6 +16,7 @@ import { startIntercept, stopIntercept } from "./compose/intercept";
 import { patchComposeService, unpatchComposeService } from "./compose/service";
 import { allTabs, createTimer, currentAbout3, isMailTab, mainWindow } from "./core/env";
 import { allOptions, setOption } from "./core/options";
+import { startFetchErrors, stopFetchErrors } from "./fetch/errors";
 import { refreshCards } from "./message-list/cards";
 import { updateSyncState } from "./message-list/tabs";
 import { ensureQuickSearch, removeQuickSearch } from "./search/quick-search";
@@ -56,6 +57,7 @@ function start(): void {
   startIntercept();
   guarded("patchLinkHandler", patchLinkHandler);
   guarded("patchComposeService", patchComposeService);
+  guarded("startFetchErrors", startFetchErrors);
   patchAllPanes();
   paneTimer = createTimer(() => guarded("patchAllPanes", patchAllPanes), 1000);
   layoutTimer = createTimer(layoutTick, 250);
@@ -69,6 +71,7 @@ function stop(): void {
   stopIntercept();
   guarded("unpatchLinkHandler", unpatchLinkHandler);
   guarded("unpatchComposeService", unpatchComposeService);
+  guarded("stopFetchErrors", stopFetchErrors);
   paneTimer?.cancel();
   layoutTimer?.cancel();
   paneTimer = layoutTimer = null;

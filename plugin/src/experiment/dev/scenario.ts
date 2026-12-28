@@ -61,6 +61,24 @@ export async function runDevScenario(): Promise<void> {
       log("image set", await setSidebarImage(`data:image/png;base64,${base64}`));
       return;
     }
+    if (scenario == "fetch") {
+      // Fetches from every account and records what Thunderbird does (test servers only)
+      const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
+      const servers = MailServices.accounts.allServers.filter((s: any) => s.type == "imap");
+      for (const server of servers) {
+        const origin = `imap://${server.hostname}`;
+        const login = Cc["@mozilla.org/login-manager/loginInfo;1"].createInstance(Ci.nsILoginInfo);
+        login.init(origin, null, origin, server.username, "test", "", "");
+        if (getString("extensions.wm-dock.devSeed")) await Services.logins.addLoginAsync(login).catch((e: unknown) => log("seed", e));
+      }
+      for (let i = 0; i < 12; i++) {
+        await wait(main, 12000);
+        const windows = [...Services.wm.getEnumerator(null)].map((w: any) => w.location.href.split("/").pop());
+        log("fetch", windows.join(" "));
+        if (i == 4) log("fetch bar", main.specialTabs.msgNotificationBar.allNotifications.map((n: any) => n.messageText?.textContent ?? n.label).join(" || "), await snapshot(main));
+      }
+      return;
+    }
     const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
     const inbox = MailServices.accounts.defaultAccount.incomingServer.rootFolder.getFolderWithFlags(Ci.nsMsgFolderFlags.Inbox);
     let about3 = main.document.getElementById("tabmail").currentAbout3Pane;
