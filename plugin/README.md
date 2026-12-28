@@ -57,7 +57,7 @@ src/experiment/index.ts           experiment entry: start/stop, timers
   calendar/    month view by default, hides the event search list once (not part of Windows Calendar),
                month slide animation
   search/      live preview below the top search (Ctrl+K): mails (global index), contacts, events; start view when empty
-  sidebar/     collapsible left pane (icon rail) and shared width for Mail, Calendar, Address Book
+  sidebar/     collapsible left pane (icon rail) and shared width for Mail, Calendar, Address Book, accounts as a list on top with the folders of the chosen one below
   spaces/      bottom spaces bar width and kebab menu
   ui/          generic toolbar overflow
   styles/dock.css  all CSS injected by the add-on

@@ -20,7 +20,7 @@
   "optAvatars": { "message": "Avatars with initials in the message list" },
   "optSenderEmail": { "message": "Sender address next to the name in the message list" },
   "optListTabs": { "message": "\"All / Unread\" tabs above the message list" },
-  "optFolderSections": { "message": "\"Accounts\" and \"Folders\" headings in the folder pane" },
+  "optFolderSections": { "message": "Folder pane with headings: \"Accounts\" as a list to switch between, below it the \"Folders\" of the chosen account" },
   "optComposeRibbon": { "message": "\"Format / Insert / Options\" tabs when writing (new messages)" },
   "optAnimations": { "message": "Animations when collapsing panes and changing the month" },
   "optComposeInPane": { "message": "Write messages in the reading pane instead of a new window" },

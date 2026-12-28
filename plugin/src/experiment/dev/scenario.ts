@@ -79,6 +79,36 @@ export async function runDevScenario(): Promise<void> {
       }
       return;
     }
+    if (scenario == "accounts") {
+      // Account list: click through the accounts and record what the folder pane shows
+      const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
+      for (const server of MailServices.accounts.allServers.filter((s: any) => s.type == "imap")) {
+        const origin = `imap://${server.hostname}`;
+        const login = Cc["@mozilla.org/login-manager/loginInfo;1"].createInstance(Ci.nsILoginInfo);
+        login.init(origin, null, origin, server.username, "test", "", "");
+        await Services.logins.addLoginAsync(login).catch((e: unknown) => log("seed", e));
+        void server.passwordPromptRequired; // loads the password
+        server.performExpand(null);
+      }
+      await wait(main, 6000);
+      const about3 = main.document.getElementById("tabmail").currentAbout3Pane;
+      const tree = about3.document.getElementById("folderTree");
+      const visible = () =>
+        [...tree.querySelectorAll(".container")]
+          .filter((c: any) => c.getBoundingClientRect().height > 1 && c.checkVisibility())
+          .sort((a: any, b: any) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+          .map((c: any) => c.querySelector(".name").textContent + (c.parentElement.classList.contains("selected") ? "*" : ""))
+          .join(" | ");
+      const accounts = tree.querySelectorAll('li[data-mode="all"] > ul > li[data-server-type]');
+      log("accounts start", visible());
+      for (const i of [1, 0, 1]) {
+        accounts[i].querySelector(".name").click();
+        await wait(main, 1500);
+        log("accounts click", i, visible(), "title", about3.document.title);
+        if (i == 0) log(await snapshot(main));
+      }
+      return;
+    }
     const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
     const inbox = MailServices.accounts.defaultAccount.incomingServer.rootFolder.getFolderWithFlags(Ci.nsMsgFolderFlags.Inbox);
     let about3 = main.document.getElementById("tabmail").currentAbout3Pane;

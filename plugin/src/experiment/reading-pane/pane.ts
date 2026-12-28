@@ -12,6 +12,7 @@ import { getEmbed } from "../compose/state";
 import { ensureFilterMenu, ensureListTabs, moveFilterCount, moveGetMessages } from "../message-list/tabs";
 import { groupByDateOnce } from "../message-list/groups";
 import { isComposingIn } from "../compose/state";
+import { syncAccounts } from "../sidebar/accounts";
 import { addMailToggles, applyAllSidebars, applyMailState } from "../sidebar/collapse";
 import { ensureMessageCloseButton } from "./close-button";
 import { updateSplitState } from "./split";
@@ -61,6 +62,7 @@ export function patchAllPanes(): void {
       applyMailState(about3);
       tagOptions(about3.document);
       ensureListTabs(about3);
+      syncAccounts(about3);
       moveGetMessages(about3);
       moveFilterCount(about3);
       ensureFilterMenu(about3);

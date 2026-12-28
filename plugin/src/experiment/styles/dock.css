@@ -274,3 +274,14 @@ body.layout-vertical:not(.account-central)[wm-threads-collapsed] {
   padding-inline-start: var(--wm-pane-width);
   background-image: linear-gradient(to right, var(--wm-nav, transparent) var(--wm-pane-width), transparent 0);
 }
+
+/* Folder pane: accounts as a list on top, below it the folders of the chosen one (sidebar/accounts.ts) */
+:root:not([wm-off~="folderSections"]) #folderTree > li[data-mode="all"] > ul {
+  display: flex; flex-direction: column;
+  & > li[data-server-type] {
+    display: contents;
+    & > ul { order: 1; }
+    & > .container > .twisty { visibility: hidden; }
+    &:not(.collapsed) > .container { box-shadow: inset 3px 0 var(--wm-nav-text, var(--selected-item-color)); }
+  }
+}
