@@ -2,7 +2,7 @@
  * Several selected messages (conversation, date group, multiple selection) in
  * the reading pane: every message looks like a message header in Windows Mail
  * (avatar, sender with address, date, recipients), followed by the full message.
- * A click on the header opens the message alone.
+ * A click on the header opens the message alone, the arrow folds it up.
  * Builds on Thunderbird's own summary page (multimessageview.xhtml).
  */
 
@@ -66,6 +66,7 @@ function decorate(win: any, item: any, message: any, conversation: boolean): voi
   const open = win.gMessageSummary._selectCallback;
   header.tabIndex = 0;
   item.addEventListener("click", (event: any) => {
+    if (event.target.closest(".wm-group-toggle")) return;
     event.stopPropagation();
     open([message]);
   }, true);

@@ -60,6 +60,8 @@
   "searchFrequentContacts": { "message": "Frequent contacts" },
   "searchUpcomingEvents": { "message": "Upcoming events" },
   "groupTo": { "message": "To:" },
+  "groupFold": { "message": "Collapse" },
+  "groupUnfold": { "message": "Expand" },
   "noSubject": { "message": "(no subject)" },
   "fetchFailed": { "message": "Fetching mail failed" },
   "fetchFix": { "message": "Possible fix" },
