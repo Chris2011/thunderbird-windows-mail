@@ -75,10 +75,10 @@ function decorate(win: any, item: any, message: any, conversation: boolean): voi
 }
 
 /**
- * Thunderbird loads the summary page as content. There the message pages could
- * not reach the main window (top), so the page is loaded again as chrome.
+ * Loads the summary page again, as chrome: Thunderbird loads it as content,
+ * where the message pages could not reach the main window (top).
  */
-function loadAsChrome(browser: any): void {
+function reloadPage(browser: any): void {
   if (!browser.hidden) return;
   browser.removeAttribute("type");
   browser.parentNode.insertBefore(browser, browser.nextSibling); // a moved browser gets a new docshell
@@ -86,10 +86,12 @@ function loadAsChrome(browser: any): void {
 
 export function ensureGroupView(about3: ChromeWindow, pane: any): void {
   const browser = pane.multiMessageBrowser;
-  if (browser?.getAttribute("type") == "content") return loadAsChrome(browser);
+  if (browser?.getAttribute("type") == "content") return reloadPage(browser);
   const win = browser?.contentWindow;
   const summary = win?.gMessageSummary;
   if (!summary || win.document.readyState != "complete") return;
+  // Still patched by the add-on as it was before an update
+  if (!views.has(summary) && win.document.documentElement.hasAttribute("wm-group-view")) return reloadPage(browser);
   tagOptions(win.document);
   views.get(summary)?.refit();
   if (views.has(summary)) return;
