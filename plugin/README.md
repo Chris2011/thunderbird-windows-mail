@@ -50,7 +50,7 @@ src/experiment/index.ts           experiment entry: start/stop, timers
   compose/     embedding messengercompose.xhtml into the reading pane, compose service wrapper,
                window interception fallback, Discard button, compose toolbar overflow,
                "Format / Insert / Options" ribbon tabs
-  reading-pane/ pane patching, start page and site bar, split view, Close button, several messages (conversation, date group) as Windows Mail message headers
+  reading-pane/ pane patching, start page and site bar, split view, Close button, several messages (conversation, date group) in full below each other
   message-header/ header toolbar overflow into the "More" menu
   fetch/       failed mail fetching as a notification with the error and a possible fix
   message-list/ initials avatars on the cards, "All / Unread" tabs, Get Messages in the list header with a spinner, quick filter count in the header, "filter by" (body search on) in the quick filter menu

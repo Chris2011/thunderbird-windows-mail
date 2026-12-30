@@ -1,7 +1,8 @@
 /**
  * Several selected messages (conversation, date group, multiple selection) in
  * the reading pane: every message looks like a message header in Windows Mail
- * (avatar, sender with address, date, recipients) and opens on click.
+ * (avatar, sender with address, date, recipients), followed by the full message.
+ * A click on the header opens the message alone.
  * Builds on Thunderbird's own summary page (multimessageview.xhtml).
  */
 
@@ -10,8 +11,9 @@ import { log } from "../core/log";
 import { isOn, tagOptions } from "../core/options";
 import { addDockStyles } from "../core/styles";
 import { paintAvatar, splitSender } from "../message-list/cards";
+import { GroupMessages } from "./group-messages";
 
-const patched = new WeakSet<object>();
+const views = new WeakMap<object, GroupMessages>();
 
 /** Label of the selected date group ("Today"), empty for a real conversation. */
 function groupLabel(about3: any): string {
@@ -33,9 +35,8 @@ function dateText(date: Date): string {
   return new Services.intl.DateTimeFormat(undefined, { dateStyle: today ? undefined : "short", timeStyle: "short" }).format(date);
 }
 
-function decorate(win: any, item: any, messages: any[], conversation: boolean): void {
+function decorate(win: any, item: any, message: any, conversation: boolean): void {
   const doc = win.document;
-  const message = messages[0];
   const { name, email } = splitSender(message.mime2DecodedAuthor);
   const add = (className: string, text: string) => {
     const span = doc.createElement("span");
@@ -52,57 +53,75 @@ function decorate(win: any, item: any, messages: any[], conversation: boolean): 
   const sender = add("wm-group-sender", "");
   sender.append(author);
   if (email && isOn("senderEmail")) sender.append(add("wm-sender-email", `<${email}>`));
-  const date = item.querySelector(".date") ?? add("date", "");
+  const date = item.querySelector(".date");
   date.textContent = dateText(new Date(message.date / 1000));
   const lines = [sender, date];
-  if (conversation) {
-    lines.push(add("wm-group-to", `${t("groupTo")} ${names(message.mime2DecodedRecipients)}`));
-  } else {
-    const subject = item.querySelector(".subject") ?? add("subject", message.mime2DecodedSubject || t("noSubject"));
-    subject.append(item.querySelector(".count") ?? "");
-    lines.push(subject);
-  }
-  item.querySelector(".item-header").replaceChildren(...lines, item.querySelector(".tags"));
+  if (!conversation) lines.push(add("subject", message.mime2DecodedSubject || t("noSubject")));
+  lines.push(add("wm-group-to", `${t("groupTo")} ${names(message.mime2DecodedRecipients)}`));
+  const header = item.querySelector(".item-header");
+  header.replaceChildren(...lines, item.querySelector(".tags"));
   item.prepend(avatar);
 
-  // the whole message opens it, not only the sender's name
+  // the whole header opens the message, not only the sender's name
   const open = win.gMessageSummary._selectCallback;
-  item.tabIndex = 0;
-  item.setAttribute("role", "button");
+  header.tabIndex = 0;
   item.addEventListener("click", (event: any) => {
     event.stopPropagation();
-    open(messages);
+    open([message]);
   }, true);
-  item.addEventListener("keydown", (event: any) => {
-    if (event.key == "Enter") open(messages);
+  header.addEventListener("keydown", (event: any) => {
+    if (event.key == "Enter") open([message]);
   });
 }
 
+/**
+ * Thunderbird loads the summary page as content. There the message pages could
+ * not reach the main window (top), so the page is loaded again as chrome.
+ */
+function loadAsChrome(browser: any): void {
+  if (!browser.hidden) return;
+  browser.removeAttribute("type");
+  browser.parentNode.insertBefore(browser, browser.nextSibling); // a moved browser gets a new docshell
+}
+
 export function ensureGroupView(about3: ChromeWindow, pane: any): void {
-  const win = pane.multiMessageBrowser?.contentWindow;
+  const browser = pane.multiMessageBrowser;
+  if (browser?.getAttribute("type") == "content") return loadAsChrome(browser);
+  const win = browser?.contentWindow;
   const summary = win?.gMessageSummary;
   if (!summary || win.document.readyState != "complete") return;
   tagOptions(win.document);
-  if (patched.has(summary)) return;
-  patched.add(summary);
+  views.get(summary)?.refit();
+  if (views.has(summary)) return;
+  const messagesView = new GroupMessages(about3, win);
+  views.set(summary, messagesView);
   addDockStyles(win);
   win.document.documentElement.setAttribute("wm-group-view", "true");
   let label = "";
+  let conversation = false;
 
-  const { summarize, setHeading, makeSummaryItem } = summary;
+  const { summarize, setHeading, makeSummaryItem, clear } = summary;
+  summary.clear = function () {
+    messagesView.clear();
+    return clear.call(this);
+  };
   summary.summarize = function (type: string, messages: any[], ...rest: unknown[]) {
     label = groupLabel(about3);
     // newest message of a conversation first, like Windows Mail
-    const sorted = type == "thread" && !label ? [...messages].sort((a, b) => b.date - a.date) : messages;
-    return summarize.call(this, type, sorted, ...rest);
+    conversation = type == "thread" && !label;
+    const sorted = conversation ? [...messages].sort((a, b) => b.date - a.date) : messages;
+    summarize.call(this, "thread", sorted, ...rest); // one entry per message, also for a multiple selection
+    messagesView.start();
   };
   summary.setHeading = function (title: string, subtitle: string) {
+    if (!label && !conversation) return setHeading.call(this, subtitle, "");
     return setHeading.call(this, label || title, subtitle);
   };
   summary.makeSummaryItem = function (messages: any[], options: any) {
     const item = makeSummaryItem.call(this, messages, options);
     try {
-      decorate(win, item, messages, !!options?.belongsToThread && !label);
+      decorate(win, item, messages[0], conversation);
+      messagesView.add(item, messages[0]);
     } catch (e) {
       log("group view", e);
     }

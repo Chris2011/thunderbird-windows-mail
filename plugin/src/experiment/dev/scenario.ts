@@ -80,38 +80,45 @@ export async function runDevScenario(): Promise<void> {
       return;
     }
     if (scenario == "group") {
-      // Reading pane with several messages: date group, conversation, multiple selection (local test mails)
+      // Reading pane with several messages: conversation, long date group, multiple selection (local test mails)
       const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
       const about3 = main.document.getElementById("tabmail").currentAbout3Pane;
       const folder = MailServices.accounts.localFoldersServer.rootFolder.getChildNamed("Demo");
       about3.displayFolder(folder.URI);
       await wait(main, 4000);
+      const collapse = () => about3.gViewWrapper.dbView.doCommand(Ci.nsMsgViewCommandType.collapseAll);
+      const select = (text: string) => {
+        for (let i = 0; i < about3.gDBView.rowCount; i++) {
+          if (about3.gDBView.cellTextForColumn(i, "subjectCol").includes(text)) return (about3.threadTree.selectedIndex = i);
+        }
+        return -1;
+      };
+      const view = () => about3.messagePane.multiMessageBrowser.contentDocument;
       const show = async (name: string) => {
-        await wait(main, 2500);
-        const doc = about3.messagePane.multiMessageBrowser.contentDocument;
-        log("group", name, "hidden", about3.messagePane.multiMessageBrowser.hidden, doc.getElementById("heading").textContent.replace(/\s+/g, " "));
-        log("  ", [...doc.querySelectorAll("#messageList > li")].map((li: any) => li.innerText.replace(/\s+/g, " ").slice(0, 90)).join(" || "));
+        await wait(main, 3500);
+        const items = [...view().querySelectorAll("#messageList > li")];
+        const bodies = items.map((li: any) => li.querySelector(".wm-group-body"));
+        log("group", name, view().getElementById("heading").textContent.replace(/\s+/g, " "), "entries", items.length,
+          "loaded", items.filter((li: any) => li.querySelector("browser")).length, "unread in folder", folder.getNumUnread(false));
+        log("  heights", bodies.map((body: any) => body?.offsetHeight).slice(0, 12).join(" "));
         await snapshot(main, `wm-${name}.png`);
       };
-      about3.gViewWrapper.dbView.doCommand(Ci.nsMsgViewCommandType.collapseAll);
-      about3.threadTree.selectedIndex = about3.gDBView.rowCount - 1;
-      await show("date");
       about3.gViewWrapper.showThreaded = true;
-      about3.gViewWrapper.dbView.doCommand(Ci.nsMsgViewCommandType.collapseAll);
-      for (let i = 0; i < about3.gDBView.rowCount; i++) {
-        if (!about3.gDBView.cellTextForColumn(i, "subjectCol").includes("Sommerfest")) continue;
-        about3.threadTree.selectedIndex = i;
-        break;
-      }
+      collapse();
+      select("Sommerfest");
       await show("thread");
-      Services.prefs.setIntPref("ui.systemUsesDarkTheme", 1);
-      await show("thread-dark");
       about3.threadTree.selectedIndices = [0, 1, 2];
       await show("multi");
-      const list = about3.messagePane.multiMessageBrowser.contentDocument.getElementById("messageList");
-      list.children[1].querySelector(".snippet").click();
+      about3.gViewWrapper.showGroupedBySort = true;
+      collapse();
+      about3.threadTree.selectedIndex = about3.gDBView.rowCount - 1;
+      await show("date");
+      view().getElementById("content").scrollTo(0, 1e6);
+      await show("date-end");
+      view().querySelector("#messageList > li:last-child .item-header").click();
       await wait(main, 1500);
-      log("group click", about3.gDBView.selection.count, about3.messagePane.messageBrowser.hidden, about3.gDBView.hdrForFirstSelectedMessage?.mime2DecodedSubject);
+      log("group click", about3.gDBView.selection.count, about3.messagePane.messageBrowser.hidden, about3.gDBView.hdrForFirstSelectedMessage?.mime2DecodedSubject,
+        "MsgLoaded", about3.messagePane.messageBrowser.contentWindow.msgLoaded, "unread", folder.getNumUnread(false));
       return;
     }
     if (scenario == "accounts") {
