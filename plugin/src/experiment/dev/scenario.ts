@@ -36,14 +36,14 @@ function messageRow(about3: any, n: number): number {
 }
 
 /** Picture from inside Thunderbird (works without a visible desktop), saved as wm-shot.png in the profile. */
-async function snapshot(main: any): Promise<string> {
+async function snapshot(main: any, name = "wm-shot.png"): Promise<string> {
   const bitmap = await main.browsingContext.currentWindowGlobal.drawSnapshot(null, 1, "white");
   const canvas = main.document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
   canvas.getContext("2d").drawImage(bitmap, 0, 0);
   const blob: Blob = await new Promise(resolve => canvas.toBlob(resolve));
-  const file = PathUtils.join(PathUtils.profileDir, "wm-shot.png");
+  const file = PathUtils.join(PathUtils.profileDir, name);
   await IOUtils.write(file, new Uint8Array(await blob.arrayBuffer()));
   return file;
 }
@@ -77,6 +77,41 @@ export async function runDevScenario(): Promise<void> {
         log("fetch", windows.join(" "));
         if (i == 4) log("fetch bar", main.specialTabs.msgNotificationBar.allNotifications.map((n: any) => n.messageText?.textContent ?? n.label).join(" || "), await snapshot(main));
       }
+      return;
+    }
+    if (scenario == "group") {
+      // Reading pane with several messages: date group, conversation, multiple selection (local test mails)
+      const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
+      const about3 = main.document.getElementById("tabmail").currentAbout3Pane;
+      const folder = MailServices.accounts.localFoldersServer.rootFolder.getChildNamed("Demo");
+      about3.displayFolder(folder.URI);
+      await wait(main, 4000);
+      const show = async (name: string) => {
+        await wait(main, 2500);
+        const doc = about3.messagePane.multiMessageBrowser.contentDocument;
+        log("group", name, "hidden", about3.messagePane.multiMessageBrowser.hidden, doc.getElementById("heading").textContent.replace(/\s+/g, " "));
+        log("  ", [...doc.querySelectorAll("#messageList > li")].map((li: any) => li.innerText.replace(/\s+/g, " ").slice(0, 90)).join(" || "));
+        await snapshot(main, `wm-${name}.png`);
+      };
+      about3.gViewWrapper.dbView.doCommand(Ci.nsMsgViewCommandType.collapseAll);
+      about3.threadTree.selectedIndex = about3.gDBView.rowCount - 1;
+      await show("date");
+      about3.gViewWrapper.showThreaded = true;
+      about3.gViewWrapper.dbView.doCommand(Ci.nsMsgViewCommandType.collapseAll);
+      for (let i = 0; i < about3.gDBView.rowCount; i++) {
+        if (!about3.gDBView.cellTextForColumn(i, "subjectCol").includes("Sommerfest")) continue;
+        about3.threadTree.selectedIndex = i;
+        break;
+      }
+      await show("thread");
+      Services.prefs.setIntPref("ui.systemUsesDarkTheme", 1);
+      await show("thread-dark");
+      about3.threadTree.selectedIndices = [0, 1, 2];
+      await show("multi");
+      const list = about3.messagePane.multiMessageBrowser.contentDocument.getElementById("messageList");
+      list.children[1].querySelector(".snippet").click();
+      await wait(main, 1500);
+      log("group click", about3.gDBView.selection.count, about3.messagePane.messageBrowser.hidden, about3.gDBView.hdrForFirstSelectedMessage?.mime2DecodedSubject);
       return;
     }
     if (scenario == "accounts") {

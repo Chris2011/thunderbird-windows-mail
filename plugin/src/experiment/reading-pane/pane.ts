@@ -15,6 +15,7 @@ import { isComposingIn } from "../compose/state";
 import { syncAccounts } from "../sidebar/accounts";
 import { addMailToggles, applyAllSidebars, applyMailState } from "../sidebar/collapse";
 import { ensureMessageCloseButton } from "./close-button";
+import { ensureGroupView } from "./group-view";
 import { updateSplitState } from "./split";
 import { addSiteBar, showStartIfEmpty, updateSiteBar } from "./start-page";
 
@@ -70,6 +71,7 @@ export function patchAllPanes(): void {
       const pane = about3.document.getElementById("messagePane");
       if (pane) {
         ensureMessageCloseButton(about3, pane);
+        ensureGroupView(about3, pane);
         addSiteBar(about3, pane); // rebuilds the bar when the site list changed
         updateSiteBar(about3); // back button state after navigating
       }

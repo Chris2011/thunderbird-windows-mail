@@ -23,6 +23,11 @@ function colorFor(sender: string): string {
   return COLORS[Math.abs(hash) % COLORS.length];
 }
 
+export function paintAvatar(avatar: any, name: string): void {
+  avatar.textContent = initials(name);
+  avatar.style.backgroundColor = colorFor(name);
+}
+
 function decorate(card: any): void {
   const column = card.querySelector(".thread-card-column");
   if (!column) return;
@@ -34,8 +39,7 @@ function decorate(card: any): void {
     column.prepend(avatar);
   }
   const { name, email } = splitSender(card.senderLine?.textContent ?? "");
-  avatar.textContent = initials(name);
-  avatar.style.backgroundColor = colorFor(name);
+  paintAvatar(avatar, name);
   showSender(card, name, email);
 }
 

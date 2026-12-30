@@ -59,6 +59,8 @@
   "searchRecentMails": { "message": "Recent mails" },
   "searchFrequentContacts": { "message": "Frequent contacts" },
   "searchUpcomingEvents": { "message": "Upcoming events" },
+  "groupTo": { "message": "To:" },
+  "noSubject": { "message": "(no subject)" },
   "fetchFailed": { "message": "Fetching mail failed" },
   "fetchFix": { "message": "Possible fix" },
   "fetchHangs": { "message": "Fetching has been running for more than 2 minutes without a result." },

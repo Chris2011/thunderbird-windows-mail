@@ -59,6 +59,8 @@
   "searchRecentMails": { "message": "Neueste Mails" },
   "searchFrequentContacts": { "message": "Häufige Kontakte" },
   "searchUpcomingEvents": { "message": "Nächste Termine" },
+  "groupTo": { "message": "An:" },
+  "noSubject": { "message": "(kein Betreff)" },
   "fetchFailed": { "message": "Abrufen fehlgeschlagen" },
   "fetchFix": { "message": "Mögliche Lösung" },
   "fetchHangs": { "message": "Der Abruf läuft seit über 2 Minuten ohne Ergebnis." },
